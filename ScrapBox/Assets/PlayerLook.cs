@@ -56,6 +56,15 @@ public class PlayerLook : MonoBehaviour
         stickAction.Dispose();
     }
 
+    // Face the given heading (world degrees) and look level.
+    public void ResetLook(float newYaw)
+    {
+        yaw = newYaw;
+        pitch = 0f;
+        if (cameraTransform != null)
+            cameraTransform.rotation = Quaternion.Euler(0f, yaw, 0f);
+    }
+
     private void Update()
     {
         // Esc frees the cursor, left click captures it again.

@@ -123,6 +123,16 @@ public class PlayerMovement : MonoBehaviour
         jumpAction.Dispose();
     }
 
+    // Call after teleporting the player so no momentum carries over.
+    public void ResetMotion()
+    {
+        velocity = Vector3.zero;
+        cameraStepOffset = 0f;
+        IsGrounded = false;
+        IsRunning = false;
+        IsSliding = false;
+    }
+
     private void Update()
     {
         float dt = Time.deltaTime;
