@@ -8,6 +8,11 @@
 [Oo]bj/
 [Tt]emp/
 [Uu]nityGenerated/
+# Editor logs and per-user settings, only at the Unity project root
+/ScrapBox/[Ll]ogs/
+/ScrapBox/[Uu]ser[Ss]ettings/
+# Visual Studio cache
+.vs/
 # file on crash reports
 sysinfo.txt
 # Unity3D generated meta files
@@ -37,11 +42,7 @@ sysinfo.txt
 .Spotlight-V100
 .Trashes
 Icon?
-<<<<<<< HEAD
 ehthumbs.db
-=======
-ehthumbs.db
->>>>>>> c5c839a46229082da5cf55cc0476c2aee1b741d5
 *.unityproj
 *.sln
 *.suo
