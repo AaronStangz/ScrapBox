@@ -16,11 +16,15 @@ public class PlayerZoneLimit : MonoBehaviour
     private float timeLeft;
     private CharacterController characterController;
     private Rigidbody body;
+    private PlayerMovement movement;
+    private PlayerLook look;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         body = GetComponent<Rigidbody>();
+        movement = GetComponent<PlayerMovement>();
+        look = GetComponentInChildren<PlayerLook>(); // may be on the camera
     }
 
     private void Start()
@@ -73,6 +77,9 @@ public class PlayerZoneLimit : MonoBehaviour
 
         if (characterController != null)
             characterController.enabled = true;
+
+        if (movement != null) movement.ResetMotion();
+        if (look != null) look.ResetLook(respawnPoint.eulerAngles.y);
 
         timeLeft = timeOutside;
     }
