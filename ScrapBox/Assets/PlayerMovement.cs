@@ -8,7 +8,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("References")]
     [Tooltip("Child object that holds the camera")]
     [SerializeField] private Transform cameraHolder;
-    [SerializeField] private LayerMask groundMask = ~0;
+    // Renamed from groundMask so the scene's saved "Ground only" value is dropped and this default applies.
+    [Tooltip("Layers that count as solid for the ground and headroom checks. Triggers are always ignored.")]
+    [SerializeField] private LayerMask solidMask = ~0;
 
     [Header("Walk / Run")]
     [SerializeField] private float walkSpeed = 4.5f;
@@ -292,7 +294,7 @@ public class PlayerMovement : MonoBehaviour
 
         // A ray gives the true surface normal, even at the edge of a stair.
         if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit,
-                radius + 0.05f + groundSnapDistance, groundMask, QueryTriggerInteraction.Ignore))
+                radius + 0.05f + groundSnapDistance, solidMask, QueryTriggerInteraction.Ignore))
         {
             normal = hit.normal;
             return true;
@@ -301,7 +303,7 @@ public class PlayerMovement : MonoBehaviour
         // The sphere catches ledges that the center ray misses.
         float castRadius = radius * 0.9f;
         if (Physics.SphereCast(origin, castRadius, Vector3.down, out hit,
-                radius + 0.05f - castRadius + groundSnapDistance, groundMask, QueryTriggerInteraction.Ignore))
+                radius + 0.05f - castRadius + groundSnapDistance, solidMask, QueryTriggerInteraction.Ignore))
         {
             normal = hit.normal;
             return true;
@@ -328,7 +330,7 @@ public class PlayerMovement : MonoBehaviour
         Vector3 top = transform.position + Vector3.up * (standingHeight - radius);
 
         int count = Physics.OverlapCapsuleNonAlloc(bottom, top, radius, overlaps,
-            groundMask, QueryTriggerInteraction.Ignore);
+            solidMask, QueryTriggerInteraction.Ignore);
 
         for (int i = 0; i < count; i++)
         {
