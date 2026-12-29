@@ -33,6 +33,9 @@ public class TerrainEmptyAreaPainter : MonoBehaviour
     [Tooltip("Seconds between fade steps. Lower is smoother but costs more.")]
     [SerializeField, Min(0f)] private float fadeStepInterval = 0.05f;
 
+    [Tooltip("Width in metres of the gradual blend between the two materials. 0 = hard edge.")]
+    [SerializeField, Min(0f)] private float blendWidth = 4f;
+
     private const float DepthBelowGround = 0.5f;
 
     private Terrain terrain;
@@ -40,6 +43,7 @@ public class TerrainEmptyAreaPainter : MonoBehaviour
     private float[,,] original;
     private float[,,] painted;
     private bool[,] occupied;
+    private float[,] targets; // the blend value each cell is fading towards
     private float[,] blend; // 0 = original painting, 1 = empty-area layer
     private int emptyIndex;
     private bool fading;
@@ -65,6 +69,7 @@ public class TerrainEmptyAreaPainter : MonoBehaviour
         original = GrowOverTime.GetGroundWithoutRings(data);
         painted = (float[,,])original.Clone();
         occupied = new bool[height, width];
+        targets = new float[height, width];
         blend = new float[height, width];
         fading = false;
         hasPainted = false;
@@ -86,6 +91,7 @@ public class TerrainEmptyAreaPainter : MonoBehaviour
             }
 
             FindOccupiedCells();
+            BuildTargets();
             if (!fading)
             {
                 fading = true;
@@ -183,6 +189,58 @@ public class TerrainEmptyAreaPainter : MonoBehaviour
         }
     }
 
+    // Works out how strongly each cell should show the empty-area layer: none at an object,
+    // rising smoothly to full strength at blendWidth metres away.
+    private void BuildTargets()
+    {
+        int height = targets.GetLength(0);
+        int width = targets.GetLength(1);
+        float cellX = data.size.x / width;
+        float cellZ = data.size.z / height;
+        float diagonal = Mathf.Sqrt(cellX * cellX + cellZ * cellZ);
+
+        for (int z = 0; z < height; z++)
+            for (int x = 0; x < width; x++)
+                targets[z, x] = occupied[z, x] ? 0f : float.MaxValue;
+
+        // Two sweeps spread the distance to the nearest occupied cell across the whole map.
+        for (int z = 0; z < height; z++)
+            for (int x = 0; x < width; x++)
+            {
+                float d = targets[z, x];
+                if (x > 0) d = Mathf.Min(d, targets[z, x - 1] + cellX);
+                if (z > 0) d = Mathf.Min(d, targets[z - 1, x] + cellZ);
+                if (z > 0 && x > 0) d = Mathf.Min(d, targets[z - 1, x - 1] + diagonal);
+                if (z > 0 && x < width - 1) d = Mathf.Min(d, targets[z - 1, x + 1] + diagonal);
+                targets[z, x] = d;
+            }
+
+        for (int z = height - 1; z >= 0; z--)
+            for (int x = width - 1; x >= 0; x--)
+            {
+                float d = targets[z, x];
+                if (x < width - 1) d = Mathf.Min(d, targets[z, x + 1] + cellX);
+                if (z < height - 1) d = Mathf.Min(d, targets[z + 1, x] + cellZ);
+                if (z < height - 1 && x < width - 1) d = Mathf.Min(d, targets[z + 1, x + 1] + diagonal);
+                if (z < height - 1 && x > 0) d = Mathf.Min(d, targets[z + 1, x - 1] + diagonal);
+                targets[z, x] = d;
+            }
+
+        for (int z = 0; z < height; z++)
+            for (int x = 0; x < width; x++)
+            {
+                float d = targets[z, x];
+                if (d <= 0f) targets[z, x] = 0f;
+                else if (d >= blendWidth) targets[z, x] = 1f;
+                else
+                {
+                    // Eases in and out, so neither side of the blend has a visible line.
+                    float t = d / blendWidth;
+                    targets[z, x] = t * t * t * (t * (t * 6f - 15f) + 10f);
+                }
+            }
+    }
+
     // Keeps any GrowOverTime rings on top of the ground.
     private void Apply(float[,,] map)
     {
@@ -201,7 +259,7 @@ public class TerrainEmptyAreaPainter : MonoBehaviour
         {
             for (int x = 0; x < painted.GetLength(1); x++)
             {
-                float target = occupied[z, x] ? 0f : 1f;
+                float target = targets[z, x];
                 if (blend[z, x] == target) continue;
 
                 float t = Mathf.MoveTowards(blend[z, x], target, step);

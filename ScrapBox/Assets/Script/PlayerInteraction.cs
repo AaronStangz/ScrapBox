@@ -7,9 +7,16 @@ public class PlayerInteraction : MonoBehaviour
     public float reach = 3f;
     public float throwSpeed = 12f;
     public MainManager mainManager;
+    public GameObject gun;
+    public GameObject hands;
 
     SellableItem held;
     Transform originalParent;
+
+    void Start()
+    {
+        ShowHands(false);
+    }
 
     void Update()
     {
@@ -56,6 +63,8 @@ public class PlayerInteraction : MonoBehaviour
         item.transform.SetParent(holdPoint);
         item.transform.localPosition = Vector3.zero;
         item.transform.localRotation = Quaternion.identity;
+
+        ShowHands(true);
     }
 
     void Throw()
@@ -71,5 +80,14 @@ public class PlayerInteraction : MonoBehaviour
         body.linearVelocity = transform.forward * throwSpeed;
 
         held = null;
+
+        ShowHands(false);
+    }
+
+    // true = hands out and gun hidden, false = gun out and hands hidden
+    void ShowHands(bool show)
+    {
+        if (gun != null) gun.SetActive(!show);
+        if (hands != null) hands.SetActive(show);
     }
 }
