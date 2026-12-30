@@ -23,7 +23,7 @@ public class HeldClickObject : MonoBehaviour
     [SerializeField] private float shakeTime = 0.2f;
 
     [Header("Cooldown and swing")]
-    [SerializeField] private float cooldown = 0.6f;
+    public float cooldown = 0.6f;   // seconds between hits, lowered by UpgradeMachine
     [SerializeField] private float swingTime = 0.3f;
     [SerializeField] private float swingAngle = 70f;
     [SerializeField] private float swingReach = 0.25f;

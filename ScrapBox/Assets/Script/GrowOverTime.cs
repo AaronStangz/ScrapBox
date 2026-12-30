@@ -177,6 +177,24 @@ public class GrowOverTime : MonoBehaviour
         return RingCanvas.GetGround(data);
     }
 
+    /// <summary>Adds a walked path between the ground and the rings. wear is indexed [z, x], from 0 to 1.</summary>
+    public static void AttachPath(Terrain terrain, float[,] wear, int layer)
+    {
+        RingCanvas.AttachPath(terrain, wear, layer);
+    }
+
+    /// <summary>Redraws part of the terrain after its path has changed.</summary>
+    public static void RepaintPath(TerrainData data, Vector3 center, float radius)
+    {
+        RingCanvas.RepaintPath(data, center, radius);
+    }
+
+    /// <summary>Removes the walked path from the terrain.</summary>
+    public static void DetachPath(TerrainData data)
+    {
+        RingCanvas.DetachPath(data);
+    }
+
     private static Terrain FindTerrain(Vector3 position)
     {
         foreach (Terrain t in Terrain.activeTerrains)
@@ -209,6 +227,8 @@ public class GrowOverTime : MonoBehaviour
         private readonly TerrainData data;
         private readonly Vector3 origin;
         private readonly float[,,] baseMap;
+        private float[,] wear;
+        private int wearLayer = -1;
 
         private RingCanvas(Terrain terrain)
         {
@@ -217,15 +237,47 @@ public class GrowOverTime : MonoBehaviour
             baseMap = data.GetAlphamaps(0, 0, data.alphamapWidth, data.alphamapHeight);
         }
 
-        public static RingCanvas Join(Terrain terrain, GrowOverTime member)
+        private static RingCanvas GetOrCreate(Terrain terrain)
         {
             if (!All.TryGetValue(terrain.terrainData, out RingCanvas canvas))
             {
                 canvas = new RingCanvas(terrain);
                 All.Add(terrain.terrainData, canvas);
             }
+            return canvas;
+        }
+
+        public static RingCanvas Join(Terrain terrain, GrowOverTime member)
+        {
+            RingCanvas canvas = GetOrCreate(terrain);
             canvas.members.Add(member);
             return canvas;
+        }
+
+        public static void AttachPath(Terrain terrain, float[,] wear, int layer)
+        {
+            RingCanvas canvas = GetOrCreate(terrain);
+            canvas.wear = wear;
+            canvas.wearLayer = layer;
+        }
+
+        public static void RepaintPath(TerrainData data, Vector3 center, float radius)
+        {
+            if (All.TryGetValue(data, out RingCanvas canvas)) canvas.Repaint(center, radius);
+        }
+
+        public static void DetachPath(TerrainData data)
+        {
+            if (!All.TryGetValue(data, out RingCanvas canvas)) return;
+            canvas.wear = null;
+            canvas.wearLayer = -1;
+            if (data != null) PaintGround(data, canvas.baseMap);
+            canvas.RemoveIfUnused();
+        }
+
+        private void RemoveIfUnused()
+        {
+            if (members.Count == 0 && wear == null) All.Remove(data);
         }
 
         public static float[,,] GetGround(TerrainData data)
@@ -242,6 +294,11 @@ public class GrowOverTime : MonoBehaviour
 
             // Add the rings before sending anything to the terrain, so it is never shown without them.
             float[,,] map = (float[,,])ground.Clone();
+            if (canvas.wear != null)
+                for (int z = 0; z < map.GetLength(0); z++)
+                    for (int x = 0; x < map.GetLength(1); x++)
+                        Blend(map, z, x, map.GetLength(2), canvas.wearLayer, canvas.wear[z, x]);
+
             foreach (GrowOverTime m in canvas.members)
                 canvas.BlendRing(map, m, m.ring1Index, m.ring1Radius, m.ring1Color);
             foreach (GrowOverTime m in canvas.members)
@@ -283,7 +340,7 @@ public class GrowOverTime : MonoBehaviour
         {
             members.Remove(member);
             if (data != null) Repaint(member.paintedCenter, member.OuterRadius);
-            if (members.Count == 0) All.Remove(data);
+            RemoveIfUnused();
         }
 
         public void Repaint(Vector3 center, float radius)
@@ -306,6 +363,7 @@ public class GrowOverTime : MonoBehaviour
                     float worldZ = origin.z + (z + 0.5f) * cellZ;
 
                     for (int i = 0; i < layers; i++) patch[pz, px, i] = baseMap[z, x, i];
+                    if (wear != null) Blend(patch, pz, px, layers, wearLayer, wear[z, x]);
 
                     // All outer rings first, so inner rings always show on top.
                     foreach (GrowOverTime m in members)

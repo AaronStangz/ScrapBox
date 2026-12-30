@@ -13,6 +13,8 @@ public class PlayerZoneLimit : MonoBehaviour
     [SerializeField, Min(0.1f)] private float timeOutside = 5f; // seconds allowed outside
     [SerializeField, Min(0f)] private float refillSpeed = 2f;   // seconds regained per second inside
 
+    public float TimeOutside => timeOutside;
+
     private float timeLeft;
     private CharacterController characterController;
     private Rigidbody body;
@@ -42,6 +44,15 @@ public class PlayerZoneLimit : MonoBehaviour
         if (timeLeft <= 0f)
             Respawn();
 
+        timeSlider.value = timeLeft;
+    }
+
+    // Called by UpgradeMachine. The new seconds can be used right away.
+    public void SetTimeOutside(float seconds)
+    {
+        timeLeft = Mathf.Min(timeLeft + Mathf.Max(0f, seconds - timeOutside), seconds);
+        timeOutside = seconds;
+        timeSlider.maxValue = timeOutside;
         timeSlider.value = timeLeft;
     }
 

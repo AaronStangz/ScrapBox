@@ -11,7 +11,8 @@ GameObject:
   - component: {fileID: 557516485084945162}
   - component: {fileID: 3473257491389586204}
   - component: {fileID: 2986272223630569772}
-  m_Layer: 0
+  - component: {fileID: 394792014876802669}
+  m_Layer: 7
   m_Name: Trash Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -74,6 +75,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SellableItem
   price: 5
+--- !u!114 &394792014876802669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415624058833155542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 739ab8eb886a4c842a7cae3114f98e19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildMaterial
+  kind: 0
 --- !u!1 &6595953527238215237
 GameObject:
   m_ObjectHideFlags: 0
@@ -86,7 +100,7 @@ GameObject:
   - component: {fileID: 7099353077355330809}
   - component: {fileID: 7406117510678656307}
   - component: {fileID: 8767697328917755442}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: default
   m_TagString: Untagged
   m_Icon: {fileID: 0}

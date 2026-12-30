@@ -40,6 +40,36 @@ public class UpgradeMachine : MonoBehaviour
     [SerializeField] float chanceIncrease = 5f;       // percent added per upgrade
     [SerializeField] float maxSpecialChance = 50f;    // highest percent it can reach
 
+    [Header("Hit cooldown upgrade")]
+    [SerializeField] HeldClickObject heldClickObject; // on the Main Camera
+    [SerializeField] Button hitUpgradeButton;
+    [SerializeField] TMP_Text hitUpgradeText;
+    [SerializeField] int hitUpgradeCost = 50;
+    [SerializeField] float hitCostMultiplier = 1.5f;
+    [SerializeField] float hitCooldownReduction = 0.05f; // seconds taken off per upgrade
+    [SerializeField] float minHitCooldown = 0.3f;        // the built-in swing can't go faster than its Swing Time
+
+    // The small extra stops float rounding from selling one last upgrade that does nothing
+    bool HitCooldownMaxed => heldClickObject.cooldown <= minHitCooldown + 0.001f;
+
+    [Header("Zone time upgrade")]
+    [SerializeField] PlayerZoneLimit playerZoneLimit; // on the Player
+    [SerializeField] Button zoneUpgradeButton;
+    [SerializeField] TMP_Text zoneUpgradeText;
+    [SerializeField] int zoneUpgradeCost = 50;
+    [SerializeField] float zoneCostMultiplier = 1.5f;
+    [SerializeField] float zoneTimeIncrease = 1f;     // seconds added per upgrade
+    [SerializeField] float maxZoneTime = 15f;         // most seconds allowed outside
+
+    [Header("Inventory upgrade")]                     // uses the Main Manager slot above
+    [SerializeField] Button inventoryUpgradeButton;
+    [SerializeField] TMP_Text inventoryUpgradeText;
+    [SerializeField] int inventoryUpgradeCost = 50;
+    [SerializeField] float inventoryCostMultiplier = 1.5f;
+    [SerializeField] int totalSpotsIncrease = 20;     // added to the big limit per upgrade
+    [SerializeField] int itemSpotsIncrease = 10;      // added to each item's small limit per upgrade
+    [SerializeField] int maxTotalSpots = 300;         // highest the big limit can reach
+
     bool isOpen;
     PlayerLook playerLook;
     CursorLockMode previousLockState;
@@ -116,6 +146,84 @@ public class UpgradeMachine : MonoBehaviour
         RefreshUpgradeUI();
     }
 
+    // Hook your hit cooldown upgrade button's OnClick to this
+    public void BuyHitCooldownUpgrade()
+    {
+        if (!heldClickObject)
+        {
+            Debug.LogError("UpgradeMachine: drag the Main Camera into the Held Click Object slot.", this);
+            return;
+        }
+        if (HitCooldownMaxed)
+        {
+            Debug.Log("Not bought: hit cooldown is already at the minimum.");
+            return;
+        }
+        if (mainManager.Money < hitUpgradeCost)
+        {
+            Debug.Log("Not bought: not enough money.");
+            return;
+        }
+
+        mainManager.Money -= hitUpgradeCost;
+
+        heldClickObject.cooldown = Mathf.Max(minHitCooldown, heldClickObject.cooldown - hitCooldownReduction);
+        hitUpgradeCost = Mathf.CeilToInt(hitUpgradeCost * hitCostMultiplier);
+        RefreshUpgradeUI();
+    }
+
+    // Hook your zone time upgrade button's OnClick to this
+    public void BuyZoneTimeUpgrade()
+    {
+        if (!playerZoneLimit)
+        {
+            Debug.LogError("UpgradeMachine: drag the Player into the Player Zone Limit slot.", this);
+            return;
+        }
+        if (playerZoneLimit.TimeOutside >= maxZoneTime)
+        {
+            Debug.Log("Not bought: zone time is already at the maximum.");
+            return;
+        }
+        if (mainManager.Money < zoneUpgradeCost)
+        {
+            Debug.Log("Not bought: not enough money.");
+            return;
+        }
+
+        mainManager.Money -= zoneUpgradeCost;
+
+        playerZoneLimit.SetTimeOutside(Mathf.Min(maxZoneTime, playerZoneLimit.TimeOutside + zoneTimeIncrease));
+        zoneUpgradeCost = Mathf.CeilToInt(zoneUpgradeCost * zoneCostMultiplier);
+        RefreshUpgradeUI();
+    }
+
+    // Hook your inventory upgrade button's OnClick to this
+    public void BuyInventoryUpgrade()
+    {
+        if (mainManager.MaxItems >= maxTotalSpots)
+        {
+            Debug.Log("Not bought: inventory is already at the maximum.");
+            return;
+        }
+        if (mainManager.Money < inventoryUpgradeCost)
+        {
+            Debug.Log("Not bought: not enough money.");
+            return;
+        }
+
+        mainManager.Money -= inventoryUpgradeCost;
+
+        mainManager.MaxItems = Mathf.Min(maxTotalSpots, mainManager.MaxItems + totalSpotsIncrease);
+        mainManager.MaxScrap += itemSpotsIncrease;
+        mainManager.MaxBattery += itemSpotsIncrease;
+        mainManager.MaxWood += itemSpotsIncrease;
+        mainManager.MaxRubber += itemSpotsIncrease;
+
+        inventoryUpgradeCost = Mathf.CeilToInt(inventoryUpgradeCost * inventoryCostMultiplier);
+        RefreshUpgradeUI();
+    }
+
     void RefreshUpgradeUI()
     {
         bool maxed = sellButton.cooldown <= minCooldown;
@@ -135,6 +243,30 @@ public class UpgradeMachine : MonoBehaviour
             ? $"Special chance {scrapMachine.specialChance:0.##}% (MAX)"
             : $"Special chance {scrapMachine.specialChance:0.##}% - Upgrade ${chanceUpgradeCost}";
         if (chanceUpgradeButton) chanceUpgradeButton.interactable = !chanceMaxed && mainManager.Money >= chanceUpgradeCost;
+
+        bool inventoryMaxed = mainManager.MaxItems >= maxTotalSpots;
+        if (inventoryUpgradeText) inventoryUpgradeText.text = inventoryMaxed
+            ? $"Inventory {mainManager.MaxItems} (MAX)"
+            : $"Inventory {mainManager.MaxItems} - Upgrade ${inventoryUpgradeCost}";
+        if (inventoryUpgradeButton) inventoryUpgradeButton.interactable = !inventoryMaxed && mainManager.Money >= inventoryUpgradeCost;
+
+        if (heldClickObject)
+        {
+            bool hitMaxed = HitCooldownMaxed;
+            if (hitUpgradeText) hitUpgradeText.text = hitMaxed
+                ? $"Hit cooldown {heldClickObject.cooldown:0.##}s (MAX)"
+                : $"Hit cooldown {heldClickObject.cooldown:0.##}s - Upgrade ${hitUpgradeCost}";
+            if (hitUpgradeButton) hitUpgradeButton.interactable = !hitMaxed && mainManager.Money >= hitUpgradeCost;
+        }
+
+        if (playerZoneLimit)
+        {
+            bool zoneMaxed = playerZoneLimit.TimeOutside >= maxZoneTime;
+            if (zoneUpgradeText) zoneUpgradeText.text = zoneMaxed
+                ? $"Zone time {playerZoneLimit.TimeOutside:0.##}s (MAX)"
+                : $"Zone time {playerZoneLimit.TimeOutside:0.##}s - Upgrade ${zoneUpgradeCost}";
+            if (zoneUpgradeButton) zoneUpgradeButton.interactable = !zoneMaxed && mainManager.Money >= zoneUpgradeCost;
+        }
     }
 
     void Update()

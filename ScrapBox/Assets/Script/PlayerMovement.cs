@@ -23,6 +23,13 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float slideJumpBoost = 3f;
     [SerializeField] private float maxSlideJumpSpeed = 18f;
 
+    [Header("Dash")]
+    [Tooltip("Tick to start with the dash. Otherwise a DashPickup unlocks it.")]
+    [SerializeField] private bool hasDash = false;
+    [SerializeField] private float dashSpeed = 22f;
+    [SerializeField] private float dashDuration = 0.18f;
+    [SerializeField] private float dashCooldown = 1f;
+
     [Header("Debug")]
     [SerializeField] private bool showDebug = true;
 
@@ -52,17 +59,25 @@ public class PlayerMovement : MonoBehaviour
     public bool IsRunning { get; private set; }
     public bool IsSliding { get; private set; }
     public bool IsCrouching { get; private set; }
+    public bool IsDashing { get; private set; }
+    public bool HasDash => hasDash;
     public Vector3 Velocity => velocity;
 
     private CharacterController controller;
     private Transform view;
-    private InputAction moveAction, runAction, crouchAction, jumpAction;
+    private InputAction moveAction, runAction, crouchAction, jumpAction, dashAction;
     private readonly Collider[] overlaps = new Collider[8];
 
     private Vector3 velocity;
     private Vector3 groundNormal = Vector3.up;
     private float nextSlideTime;
     private float cameraStepOffset;
+
+    private Vector3 dashDirection;
+    private float dashExitSpeed;
+    private float dashTimeLeft;
+    private float nextDashTime;
+    private bool airDashUsed;
 
     private void Awake()
     {
@@ -97,6 +112,10 @@ public class PlayerMovement : MonoBehaviour
         jumpAction = new InputAction("Jump", InputActionType.Button);
         jumpAction.AddBinding("<Keyboard>/space");
         jumpAction.AddBinding("<Gamepad>/buttonSouth");
+
+        dashAction = new InputAction("Dash", InputActionType.Button);
+        dashAction.AddBinding("<Keyboard>/q");
+        dashAction.AddBinding("<Gamepad>/rightShoulder");
     }
 
     private void OnEnable()
@@ -105,6 +124,7 @@ public class PlayerMovement : MonoBehaviour
         runAction.Enable();
         crouchAction.Enable();
         jumpAction.Enable();
+        dashAction.Enable();
     }
 
     private void OnDisable()
@@ -113,6 +133,7 @@ public class PlayerMovement : MonoBehaviour
         runAction.Disable();
         crouchAction.Disable();
         jumpAction.Disable();
+        dashAction.Disable();
     }
 
     private void OnDestroy()
@@ -121,6 +142,7 @@ public class PlayerMovement : MonoBehaviour
         runAction.Dispose();
         crouchAction.Dispose();
         jumpAction.Dispose();
+        dashAction.Dispose();
     }
 
     private void Update()
@@ -137,11 +159,18 @@ public class PlayerMovement : MonoBehaviour
         float slopeAngle = hasGround ? Vector3.Angle(groundNormal, Vector3.up) : 0f;
         bool onSteepSlope = hasGround && slopeAngle > maxSlopeAngle && controller.isGrounded;
 
-        if (crouchAction.WasPressedThisFrame()) TryStartSlide();
+        if (IsGrounded) airDashUsed = false;
+        if (dashAction.WasPressedThisFrame() && !onSteepSlope) TryStartDash(wishDir, heading);
 
-        if (jumpAction.WasPressedThisFrame()) TryJump();
+        // No sliding or jumping until the dash is over.
+        if (!IsDashing)
+        {
+            if (crouchAction.WasPressedThisFrame()) TryStartSlide();
+            if (jumpAction.WasPressedThisFrame()) TryJump();
+        }
 
-        if (IsSliding) UpdateSlide(wishDir, dt);
+        if (IsDashing) UpdateDash(onSteepSlope, dt);
+        else if (IsSliding) UpdateSlide(wishDir, dt);
         else if (IsGrounded) UpdateGroundMovement(input, wishDir, dt);
         else UpdateAirMovement(wishDir, dt);
 
@@ -174,6 +203,53 @@ public class PlayerMovement : MonoBehaviour
         }
 
         velocity = new Vector3(horizontal.x, velocity.y, horizontal.z);
+    }
+
+    // Called by DashPickup.
+    public void UnlockDash()
+    {
+        hasDash = true;
+    }
+
+    private void TryStartDash(Vector3 wishDir, Quaternion heading)
+    {
+        if (!hasDash || IsDashing || Time.time < nextDashTime) return;
+
+        // One dash per jump or fall. It comes back on landing.
+        if (!IsGrounded)
+        {
+            if (airDashUsed) return;
+            airDashUsed = true;
+        }
+
+        if (IsSliding)
+        {
+            IsSliding = false;
+            nextSlideTime = Time.time + slideCooldown;
+        }
+
+        // Dash where the player is steering, or straight ahead with no input.
+        dashDirection = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized : heading * Vector3.forward;
+        dashExitSpeed = Mathf.Max(Flatten(velocity).magnitude, walkSpeed);
+        dashTimeLeft = dashDuration;
+        nextDashTime = Time.time + dashDuration + dashCooldown;
+        IsDashing = true;
+        IsRunning = false;
+    }
+
+    private void UpdateDash(bool onSteepSlope, float dt)
+    {
+        dashTimeLeft -= dt;
+        if (dashTimeLeft <= 0f || onSteepSlope)
+        {
+            // Return to the speed from before the dash instead of flying onward.
+            IsDashing = false;
+            velocity = dashDirection * dashExitSpeed;
+            return;
+        }
+
+        // Zero vertical speed keeps air dashes level.
+        velocity = dashDirection * dashSpeed;
     }
 
     private void TryJump()
@@ -351,13 +427,14 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!showDebug) return;
 
-        GUI.Box(new Rect(10, 10, 260, 110), "");
-        GUI.Label(new Rect(20, 15, 240, 100),
+        GUI.Box(new Rect(10, 10, 260, 125), "");
+        GUI.Label(new Rect(20, 15, 240, 115),
             $"Move input: {moveAction.ReadValue<Vector2>()}\n" +
             $"Run key: {runAction.IsPressed()}   Jump key: {jumpAction.IsPressed()}\n" +
             $"Crouch key: {crouchAction.IsPressed()}\n" +
             $"Grounded: {IsGrounded}   Crouching: {IsCrouching}\n" +
-            $"Speed: {Flatten(velocity).magnitude:F1}");
+            $"Speed: {Flatten(velocity).magnitude:F1}\n" +
+            $"Dash: {(!hasDash ? "locked" : Time.time < nextDashTime ? "cooldown" : "ready")}");
     }
 
     private static Vector3 Flatten(Vector3 v) => new Vector3(v.x, 0f, v.z);

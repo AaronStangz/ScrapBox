@@ -87,7 +87,7 @@ MonoBehaviour:
   ring2MaxRadius: 5
   ring2MaxColor: 1
   ring2StartsAt: 0.4
-  edgeSoftness: 2
+  edgeSoftness: 4
   paintInterval: 0.1
 --- !u!1001 &8250766665723531873
 PrefabInstance:

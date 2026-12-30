@@ -11,7 +11,8 @@ GameObject:
   - component: {fileID: 1550436584730743026}
   - component: {fileID: 524216883416234494}
   - component: {fileID: 6265745774048153209}
-  m_Layer: 0
+  - component: {fileID: -3442319492301184323}
+  m_Layer: 7
   m_Name: Trash Cube Leag
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -74,6 +75,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SellableItem
   price: 50
+--- !u!114 &-3442319492301184323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4078309926345749528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 739ab8eb886a4c842a7cae3114f98e19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildMaterial
+  kind: 0
 --- !u!1 &6972498766656731272
 GameObject:
   m_ObjectHideFlags: 0
@@ -86,7 +100,7 @@ GameObject:
   - component: {fileID: 550105941029084724}
   - component: {fileID: 7252712769806955203}
   - component: {fileID: 7179394841433083502}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: default
   m_TagString: Untagged
   m_Icon: {fileID: 0}
