@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1508189189861985925}
   - component: {fileID: 5745015374189545278}
   - component: {fileID: 4207136557502405447}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: explosive_box_body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -124,7 +124,7 @@ GameObject:
   - component: {fileID: 1034559087615310686}
   - component: {fileID: 3955408341778386146}
   - component: {fileID: 8408094767052006628}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: explosive_box
   m_TagString: Breakable
   m_Icon: {fileID: 0}
@@ -205,6 +205,8 @@ MonoBehaviour:
   throwSpeed: 12
   upwardLift: 1
   breakableTag: Breakable
+  setsOffOthers: 1
+  chainDelay: 0.4
   chunkCount: 15
   chunkSize: 0.25
   chunkLifetime: 6

@@ -61,6 +61,28 @@ public class MainManager : MonoBehaviour
         lastRubber = Rubber;
     }
 
+    // Adds as many as fit and returns how many were actually added
+    public int AddItem(ItemPickup.ItemType type, int amount)
+    {
+        int space = Mathf.Max(0, MaxItems - TotalItems);
+
+        switch (type)
+        {
+            case ItemPickup.ItemType.Scrap: return AddTo(ref Scrap, MaxScrap, amount, space);
+            case ItemPickup.ItemType.Battery: return AddTo(ref battier, MaxBattery, amount, space);
+            case ItemPickup.ItemType.Wood: return AddTo(ref Wood, MaxWood, amount, space);
+            case ItemPickup.ItemType.Rubber: return AddTo(ref Rubber, MaxRubber, amount, space);
+        }
+        return 0;
+    }
+
+    int AddTo(ref int item, int max, int amount, int space)
+    {
+        int added = Mathf.Clamp(amount, 0, Mathf.Min(space, Mathf.Max(0, max - item)));
+        item += added;
+        return added;
+    }
+
     void RemoveExtra(ref int item, int lastAmount, ref int extra)
     {
         int gained = item - lastAmount;

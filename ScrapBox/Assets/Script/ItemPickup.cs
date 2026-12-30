@@ -9,6 +9,9 @@ public class ItemPickup : MonoBehaviour
     public int amount = 1;
     public float pickupRange = 2f;
 
+    public float throwForce = 4f;
+    public float throwUpForce = 3f;
+
     private Transform player;
     private MainManager manager;
 
@@ -37,15 +40,30 @@ public class ItemPickup : MonoBehaviour
 
     void PickUp()
     {
-        switch (itemType)
+        amount -= manager.AddItem(itemType, amount);
+
+        if (amount <= 0)
+            Destroy(gameObject);
+        else
+            Rethrow();
+    }
+
+    void Rethrow()
+    {
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb == null)
         {
-            case ItemType.Scrap: manager.Scrap += amount; break;
-            case ItemType.Battery: manager.battier += amount; break;
-            case ItemType.Wood: manager.Wood += amount; break;
-            case ItemType.Rubber: manager.Rubber += amount; break;
+            Debug.LogWarning("ItemPickup: add a Rigidbody to " + name + " so it can be thrown.");
+            return;
         }
 
-        Destroy(gameObject);
+        // Throw away from the player
+        Vector3 direction = transform.position - player.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.01f) direction = player.forward;
+
+        Vector3 velocity = direction.normalized * throwForce + Vector3.up * throwUpForce;
+        rb.AddForce(velocity, ForceMode.VelocityChange);
     }
 
     // Shows the pickup range in the Scene view when the item is selected

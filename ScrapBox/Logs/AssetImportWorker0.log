@@ -1,11 +1,11 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Built from '6000.3/respin/6000.3.5f1-a1ec4b2f2d19' branch; Version is '6000.3.5f2 (3fa8bc678cb0) revision 4171964'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron" at "2026-12-30T05:50:16.0091649Z"
 OS: 'Windows 11  (10.0.26300) Professional' Language: 'en' Physical Memory: 32693 MB
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron" at "2026-12-30T01:39:19.0177771Z"
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-30T01:39:19Z
+Date: 2026-12-30T05:50:16Z
 
 COMMAND LINE ARGUMENTS:
 C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe
@@ -19,7 +19,7 @@ C:/Users/aaron/Documents/GitHub/ScrapBox/ScrapBox
 -logFile
 Logs/AssetImportWorker0.log
 -srvPort
-54508
+63148
 -licensingIpc
 LicenseClient-aaron
 -job-worker-count
@@ -67,12 +67,12 @@ C:/Users/aaron/Documents/GitHub/ScrapBox/ScrapBox
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
     "memorysetup-temp-allocator-size-cloud-worker=32768"
-Player connection [4896]  Target information:
+Player connection [33900]  Target information:
 
-Player connection [4896]  * "[IP] 192.168.0.172 [Port] 0 [Flags] 2 [Guid] 4154943237 [EditorId] 4154943237 [Version] 1048832 [Id] WindowsEditor(7,Aaron-pc2) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [33900]  * "[IP] 192.168.0.172 [Port] 0 [Flags] 2 [Guid] 3414768657 [EditorId] 3414768657 [Version] 1048832 [Id] WindowsEditor(7,Aaron-pc2) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [4896] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [4896] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [33900] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [33900] Host joined alternative multi-casting on [225.0.0.222:34997]...
 JobSystem: Creating JobQueue using job-worker-count value 5
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
@@ -84,7 +84,7 @@ Library Redirect Path: Library/
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
-Refreshing native plugins compatible for Editor in 3.00 ms, found 3 plugins.
+Refreshing native plugins compatible for Editor in 2.75 ms, found 3 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 6000.3.5f2 (3fa8bc678cb0)
 [Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Data/Resources/UnitySubsystems
@@ -100,53 +100,53 @@ Initialize mono
 Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Data/Managed'
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56120
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56700
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.002855 seconds.
+Registered in 0.004816 seconds.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.17.4+4293ba1
-  Session Id:              fb5f1ea562b843568fae2edd95ff9951
+  Session Id:              f59c07bec39c45aa8e97b04d0b863bde
   Correlation Id:          2db2066796122ef20df2868d5c93f554
-  External correlation Id: 6919404485307227677
+  External correlation Id: 4518748852615387863
   Machine Id:              xTraSsij5nOfLUXDnC/lzUrzi/E=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-aaron" (connect: 0.00s, validation: 0.00s, handshake: 0.97s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron-notifications" at "2026-12-30T01:39:19.9879951Z"
-[Licensing::Module] Licensing Background thread has ended after 0.97s
-- Loaded All Assemblies, in  0.463 seconds
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-aaron" (connect: 0.00s, validation: 0.00s, handshake: 1.27s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron-notifications" at "2026-12-30T05:50:17.2853211Z"
+[Licensing::Module] Licensing Background thread has ended after 1.28s
+- Loaded All Assemblies, in  0.718 seconds
 Native extension for WindowsStandalone target not found
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.413 seconds
-Domain Reload Profiling: 871ms
-	BeginReloadAssembly (160ms)
+- Finished resetting the current domain, in  0.566 seconds
+Domain Reload Profiling: 1276ms
+	BeginReloadAssembly (263ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
 		CreateAndSetChildDomain (1ms)
-	RebuildCommonClasses (40ms)
-	RebuildNativeTypeToScriptingClass (12ms)
-	initialDomainReloadingComplete (58ms)
-	LoadAllAssembliesAndSetupDomain (186ms)
-		LoadAssemblies (154ms)
+	RebuildCommonClasses (62ms)
+	RebuildNativeTypeToScriptingClass (20ms)
+	initialDomainReloadingComplete (84ms)
+	LoadAllAssembliesAndSetupDomain (281ms)
+		LoadAssemblies (254ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (183ms)
-			TypeCache.Refresh (181ms)
-				TypeCache.ScanAssembly (169ms)
+		AnalyzeDomain (276ms)
+			TypeCache.Refresh (273ms)
+				TypeCache.ScanAssembly (255ms)
 			BuildScriptInfoCaches (0ms)
-			ResolveRequiredComponents (0ms)
-	FinalizeReload (414ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (566ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (366ms)
+		SetupLoadedEditorAssemblies (519ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (49ms)
-			SetLoadedEditorAssemblies (5ms)
-			BeforeProcessingInitializeOnLoad (88ms)
-			ProcessInitializeOnLoadAttributes (150ms)
-			ProcessInitializeOnLoadMethodAttributes (74ms)
+			InitializePlatformSupportModulesInManaged (65ms)
+			SetLoadedEditorAssemblies (6ms)
+			BeforeProcessingInitializeOnLoad (140ms)
+			ProcessInitializeOnLoadAttributes (200ms)
+			ProcessInitializeOnLoadMethodAttributes (107ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -166,8 +166,8 @@ Begin MonoManager ReloadAssembly
   Product: Unity Personal
   Type: Assigned
   Expiration: Unlimited
-- Loaded All Assemblies, in  0.911 seconds
-Refreshing native plugins compatible for Editor in 1.09 ms, found 3 plugins.
+- Loaded All Assemblies, in  1.106 seconds
+Refreshing native plugins compatible for Editor in 1.87 ms, found 3 plugins.
 Native extension for WindowsStandalone target not found
 Package Manager log level set to [2]
 [Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
@@ -175,52 +175,176 @@ Package Manager log level set to [2]
 [Package Manager] Cannot connect to Unity Package Manager local server
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.055 seconds
-Domain Reload Profiling: 1959ms
-	BeginReloadAssembly (208ms)
+- Finished resetting the current domain, in  1.325 seconds
+Domain Reload Profiling: 2420ms
+	BeginReloadAssembly (232ms)
 		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (9ms)
+		DisableScriptedObjects (7ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (44ms)
-	RebuildCommonClasses (35ms)
-	RebuildNativeTypeToScriptingClass (11ms)
-	initialDomainReloadingComplete (41ms)
-	LoadAllAssembliesAndSetupDomain (608ms)
-		LoadAssemblies (472ms)
+		CreateAndSetChildDomain (41ms)
+	RebuildCommonClasses (45ms)
+	RebuildNativeTypeToScriptingClass (16ms)
+	initialDomainReloadingComplete (52ms)
+	LoadAllAssembliesAndSetupDomain (750ms)
+		LoadAssemblies (582ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (244ms)
-			TypeCache.Refresh (169ms)
-				TypeCache.ScanAssembly (155ms)
-			BuildScriptInfoCaches (61ms)
-			ResolveRequiredComponents (10ms)
-	FinalizeReload (1056ms)
+		AnalyzeDomain (302ms)
+			TypeCache.Refresh (209ms)
+				TypeCache.ScanAssembly (191ms)
+			BuildScriptInfoCaches (74ms)
+			ResolveRequiredComponents (14ms)
+	FinalizeReload (1325ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (866ms)
+		SetupLoadedEditorAssemblies (1081ms)
 			LogAssemblyErrors (0ms)
 			InitializePlatformSupportModulesInManaged (2ms)
 			SetLoadedEditorAssemblies (7ms)
-			BeforeProcessingInitializeOnLoad (230ms)
-			ProcessInitializeOnLoadAttributes (552ms)
-			ProcessInitializeOnLoadMethodAttributes (67ms)
-			AfterProcessingInitializeOnLoad (9ms)
+			BeforeProcessingInitializeOnLoad (257ms)
+			ProcessInitializeOnLoadAttributes (722ms)
+			ProcessInitializeOnLoadMethodAttributes (83ms)
+			AfterProcessingInitializeOnLoad (10ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (5ms)
-Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
-Refreshing native plugins compatible for Editor in 1.64 ms, found 3 plugins.
+		AwakeInstancesAfterBackupRestoration (6ms)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Refreshing native plugins compatible for Editor in 1.56 ms, found 3 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Unloading 16 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 6287 unused Assets / (4.6 MB). Loaded Objects now: 7122.
-Memory consumption went from 164.4 MB to 159.8 MB.
-Total: 10.082000 ms (FindLiveObjects: 0.708000 ms CreateObjectMapping: 0.812100 ms MarkObjects: 6.219700 ms  DeleteObjects: 2.341100 ms)
+Unloading 6292 unused Assets / (4.3 MB). Loaded Objects now: 7127.
+Memory consumption went from 166.3 MB to 161.9 MB.
+Total: 12.391700 ms (FindLiveObjects: 0.961600 ms CreateObjectMapping: 0.758200 ms MarkObjects: 8.190000 ms  DeleteObjects: 2.480600 ms)
 
 ========================================================================
 Received Import Request.
-  Time since last request: 185265.500027 seconds.
-  path: Assets/_Recovery
-  artifactKey: Guid(689ba78aa409e4d48925773d56f4ba34) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
-Start importing Assets/_Recovery using Guid(689ba78aa409e4d48925773d56f4ba34) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: 'aaccc8aa99b7840534ad5e3f8a5c3276') in 0.0475165 seconds
+  Time since last request: 200323.239354 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_stack_tall_2.fbx
+  artifactKey: Guid(cfcfd07c6fe4afe4c9f6a5cefb59cfb0) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_stack_tall_2.fbx using Guid(cfcfd07c6fe4afe4c9f6a5cefb59cfb0) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: 'b6ddff15aa28af0af3e9c4bc29906a19') in 0.2186866 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 9
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000031 seconds.
+  path: Assets/Prefab/explosive_box.prefab
+  artifactKey: Guid(95c5522e84920274eb184a625c189a8c) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/Prefab/explosive_box.prefab using Guid(95c5522e84920274eb184a625c189a8c) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '08c03efcbb6768008e1f90e26926bb45') in 0.0629032 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 13
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000032 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_car_white.glb
+  artifactKey: Guid(8d3c764077c8a994798d515af6da0216) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_car_white.glb using Guid(8d3c764077c8a994798d515af6da0216) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '2750f3e5e764567417a14a39399acb8c') in 0.011946 seconds
 Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_stack_messy_2.fbx
+  artifactKey: Guid(4863fa1eb04ef14439117baf34b32eae) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_stack_messy_2.fbx using Guid(4863fa1eb04ef14439117baf34b32eae) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '8f1ee034ef97e0c34a25db43d0608084') in 0.0351787 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 9
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000019 seconds.
+  path: Assets/Script/MainManager.cs
+  artifactKey: Guid(97555cf35b340b84397a9d6137b62506) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/Script/MainManager.cs using Guid(97555cf35b340b84397a9d6137b62506) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: 'd48183e92fc83f927ba68f024da9b63c') in 0.0132927 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 0
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000019 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_stack_messy_2.glb
+  artifactKey: Guid(3b73691d39714a840bfb467fe6efcd36) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_stack_messy_2.glb using Guid(3b73691d39714a840bfb467fe6efcd36) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '8f4aeb1b843888cb7150e99757297192') in 0.0106624 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000030 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_stack_neat_2.glb
+  artifactKey: Guid(99a5d8019f5f9cb478553d3b89cba617) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_stack_neat_2.glb using Guid(99a5d8019f5f9cb478553d3b89cba617) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: 'e11c1f5d9c31c00405fbb988305b19be') in 0.0121692 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000018 seconds.
+  path: Assets/CrushedCarStacks/Model/tex_crushed_cars_2.png
+  artifactKey: Guid(8ea566a0c9b840548947618b4bf079d4) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/tex_crushed_cars_2.png using Guid(8ea566a0c9b840548947618b4bf079d4) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '1f9a29e3266cfe16d124eb0c45569654') in 0.0692743 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_car_purple.glb
+  artifactKey: Guid(172a45c702d99c049a5de90524f5538d) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_car_purple.glb using Guid(172a45c702d99c049a5de90524f5538d) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '76145a6350d7c533536685f2e3217949') in 0.0109193 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/Script/PlayerZoneLimit.cs
+  artifactKey: Guid(fdaa80234cf3bdf4898527b487e9bd60) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/Script/PlayerZoneLimit.cs using Guid(fdaa80234cf3bdf4898527b487e9bd60) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: 'aa717e5072dff67944a3a67d8e55c03c') in 0.0116199 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 0
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000042 seconds.
+  path: Assets/Script/UpgradeMachine.cs
+  artifactKey: Guid(138d565e448fcc346a15553488729c65) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/Script/UpgradeMachine.cs using Guid(138d565e448fcc346a15553488729c65) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '76dbd540e71dd311ca93fb7c9066cbd8') in 0.0116515 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 0
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000028 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_sign_2.glb
+  artifactKey: Guid(8aa85c908b5c4454cb19b56d38708f46) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_sign_2.glb using Guid(8aa85c908b5c4454cb19b56d38708f46) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '6f0ec2d1d9635cd818456dde24d31985') in 0.0094238 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_car_pink.glb
+  artifactKey: Guid(5198c1c50bd45dd46bfc637f5be760b3) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_car_pink.glb using Guid(5198c1c50bd45dd46bfc637f5be760b3) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: 'dd23bc6a3e2b119524da34acea745a12') in 0.0110356 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000018 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_car_teal.glb
+  artifactKey: Guid(bc013c54485457f448efcd270fb2a457) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_car_teal.glb using Guid(bc013c54485457f448efcd270fb2a457) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '20b18d47fd4d18a16cfb1eca77f2c2be') in 0.0103413 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 1
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000019 seconds.
+  path: Assets/Script/ItemPickup.cs
+  artifactKey: Guid(5a0445829cd3d634eaf362384c3c9ef3) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/Script/ItemPickup.cs using Guid(5a0445829cd3d634eaf362384c3c9ef3) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '0d7146331f30966c09a427fb88d275ee') in 0.0110047 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 0
+
+========================================================================
+Received Import Request.
+  Time since last request: 0.000055 seconds.
+  path: Assets/CrushedCarStacks/Model/crushed_car_purple.fbx
+  artifactKey: Guid(57113e0ceb1e353458917a748d430cca) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d)
+Start importing Assets/CrushedCarStacks/Model/crushed_car_purple.fbx using Guid(57113e0ceb1e353458917a748d430cca) Importer(2089858483,b0f066a214c2f5e87bad3c948f4d605d) (ScriptedImporter) -> (artifact id: '99f06707437599238fa922c921b516c7') in 0.0330004 seconds
+Number of updated asset objects reloaded before import = 0Number of asset objects unloaded after import = 9
+
+Editor requested this worker to shutdown with reason: Scaling down because of idle timeout
+AssetImportWorker is now disconnected from the server
+Process exiting
+Exiting without the bug reporter. Application will terminate with return code 0

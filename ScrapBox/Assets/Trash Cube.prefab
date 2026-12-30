@@ -74,7 +74,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 923adfe82d7d75e4b8628c462b0b2d18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SellableItem
-  price: 5
+  price: 8
 --- !u!114 &394792014876802669
 MonoBehaviour:
   m_ObjectHideFlags: 0

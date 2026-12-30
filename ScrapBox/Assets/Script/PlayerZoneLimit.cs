@@ -8,6 +8,7 @@ public class PlayerZoneLimit : MonoBehaviour
     [SerializeField] private Collider zone;          // area the player must stay in
     [SerializeField] private Transform respawnPoint; // where the player is sent
     [SerializeField] private Slider timeSlider;      // shows the time left
+    [SerializeField] private GameObject outsideText; // shown while the player is outside the zone
 
     [Header("Timer")]
     [SerializeField, Min(0.1f)] private float timeOutside = 5f; // seconds allowed outside
@@ -15,14 +16,22 @@ public class PlayerZoneLimit : MonoBehaviour
 
     public float TimeOutside => timeOutside;
 
+    public float TimeLeftPercent => Mathf.Clamp01(timeLeft / timeOutside); // 1 = full bar, 0 = empty
+    public int ZoneSizePercent { get; private set; } = 100; // 100 is the size set in the scene
+
     private float timeLeft;
     private CharacterController characterController;
     private Rigidbody body;
+
+    // The zone's size at the start of the game
+    private Vector3 startSize;
+    private float startRadius, startHeight;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         body = GetComponent<Rigidbody>();
+        SaveZoneSize();
     }
 
     private void Start()
@@ -36,15 +45,24 @@ public class PlayerZoneLimit : MonoBehaviour
 
     private void Update()
     {
-        if (IsInZone())
+        bool inZone = IsInZone();
+
+        if (inZone)
             timeLeft = Mathf.Min(timeLeft + refillSpeed * Time.deltaTime, timeOutside);
         else
             timeLeft -= Time.deltaTime;
 
         if (timeLeft <= 0f)
+        {
             Respawn();
+            inZone = IsInZone(); // the player has moved, so check again
+        }
 
         timeSlider.value = timeLeft;
+
+        // Only change it when needed
+        if (outsideText.activeSelf == inZone)
+            outsideText.SetActive(!inZone);
     }
 
     // Called by UpgradeMachine. The new seconds can be used right away.
@@ -54,6 +72,34 @@ public class PlayerZoneLimit : MonoBehaviour
         timeOutside = seconds;
         timeSlider.maxValue = timeOutside;
         timeSlider.value = timeLeft;
+    }
+
+    private void SaveZoneSize()
+    {
+        if (zone is BoxCollider box) startSize = box.size;
+        else if (zone is SphereCollider sphere) startRadius = sphere.radius;
+        else if (zone is CapsuleCollider capsule)
+        {
+            startRadius = capsule.radius;
+            startHeight = capsule.height;
+        }
+        else if (zone != null) startSize = zone.transform.localScale;
+    }
+
+    // Called by UpgradeMachine. 150 makes the zone one and a half times its starting size.
+    public void SetZoneSize(int percent)
+    {
+        ZoneSizePercent = percent;
+        float scale = percent / 100f;
+
+        if (zone is BoxCollider box) box.size = startSize * scale;
+        else if (zone is SphereCollider sphere) sphere.radius = startRadius * scale;
+        else if (zone is CapsuleCollider capsule)
+        {
+            capsule.radius = startRadius * scale;
+            capsule.height = startHeight * scale;
+        }
+        else zone.transform.localScale = startSize * scale; // a mesh collider has no size of its own
     }
 
     private bool IsInZone()

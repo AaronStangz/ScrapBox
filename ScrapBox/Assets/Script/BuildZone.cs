@@ -19,8 +19,6 @@ public class BuildZone : MonoBehaviour
     [Header("Button")]
     public Transform button;
     public float pressDistance = 3f;
-    [Tooltip("Leave empty to find the object tagged Player.")]
-    public Transform player;
 
     [Header("Optional")]
     public TMP_Text statusText;
@@ -28,6 +26,7 @@ public class BuildZone : MonoBehaviour
     readonly List<BuildMaterial> trash = new List<BuildMaterial>();
     readonly List<BuildMaterial> wood = new List<BuildMaterial>();
 
+    Transform player;
     BoxCollider box;
     Renderer buttonRenderer;
     float nextCheck;
@@ -47,14 +46,23 @@ public class BuildZone : MonoBehaviour
         if (button != null) buttonRenderer = button.GetComponentInChildren<Renderer>();
     }
 
-    void Start()
+    // Finds the player by itself, even if they spawn late or respawn.
+    void FindPlayer()
     {
-        if (player == null)
+        if (player != null && player.gameObject.activeInHierarchy) return;
+        player = null;
+
+        // 1. An object tagged "Player"
+        GameObject tagged = GameObject.FindWithTag("Player");
+        if (tagged != null)
         {
-            GameObject found = GameObject.FindWithTag("Player");
-            if (found != null) player = found.transform;
-            else Debug.LogWarning("BuildZone: set the Player field, or tag your player 'Player'.", this);
+            player = tagged.transform;
+            return;
         }
+
+        // 2. Anything with a CharacterController
+        CharacterController controller = FindAnyObjectByType<CharacterController>();
+        if (controller != null) player = controller.transform;
     }
 
     void Update()
@@ -64,6 +72,7 @@ public class BuildZone : MonoBehaviour
         if (Time.time >= nextCheck)
         {
             nextCheck = Time.time + 0.2f;
+            FindPlayer();
             CountMaterials();
             UpdateDisplay();
         }
@@ -144,8 +153,13 @@ public class BuildZone : MonoBehaviour
 
     bool PlayerIsNearButton()
     {
-        return player != null && button != null &&
-               Vector3.Distance(player.position, button.position) <= pressDistance;
+        if (button == null) return false;
+
+        // 3. No player found: use the main camera's position
+        Transform who = player;
+        if (who == null && Camera.main != null) who = Camera.main.transform;
+
+        return who != null && Vector3.Distance(who.position, button.position) <= pressDistance;
     }
 
     // Works with either the old or the new Unity input system.
