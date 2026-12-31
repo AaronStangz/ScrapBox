@@ -9,11 +9,25 @@ public class ItemPickup : MonoBehaviour
     public int amount = 1;
     public float pickupRange = 2f;
 
+    [Tooltip("Collect automatically when the player is in range. If off, press E.")]
+    public bool autoPickup = true;
+
+    // Turned on for every item by the Upgrade Machine
+    public static bool autoPickupUnlocked = false;
+
     public float throwForce = 4f;
     public float throwUpForce = 3f;
 
+    [Header("Spawn On Pickup")]
+    [Tooltip("Prefab to create when this item is picked up.")]
+    public GameObject spawnPrefab;
+
+    [Tooltip("Exact name of the scene object to put the new object under.")]
+    public string spawnParentName = "SpawnParent";
+
     private Transform player;
     private MainManager manager;
+    private bool waitForExit; // Blocks auto pickup until the player leaves range
 
     void Start()
     {
@@ -28,11 +42,20 @@ public class ItemPickup : MonoBehaviour
 
     void Update()
     {
-        if (player == null || manager == null || Keyboard.current == null) return;
+        if (player == null || manager == null) return;
 
         bool inRange = Vector3.Distance(transform.position, player.position) <= pickupRange;
 
-        if (inRange && Keyboard.current.eKey.wasPressedThisFrame)
+        if (!inRange)
+        {
+            waitForExit = false;
+            return;
+        }
+
+        bool pressedE = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        bool shouldAutoPickup = autoPickup && autoPickupUnlocked && !waitForExit;
+
+        if (pressedE || shouldAutoPickup)
         {
             PickUp();
         }
@@ -43,9 +66,31 @@ public class ItemPickup : MonoBehaviour
         amount -= manager.AddItem(itemType, amount);
 
         if (amount <= 0)
+        {
+            SpawnObject();
             Destroy(gameObject);
+        }
         else
+        {
+            // Inventory is full: don't auto-retry until the player leaves range
+            waitForExit = true;
             Rethrow();
+        }
+    }
+
+    void SpawnObject()
+    {
+        if (spawnPrefab == null) return;
+
+        GameObject parentObject = GameObject.Find(spawnParentName);
+        if (parentObject == null)
+        {
+            Debug.LogWarning("ItemPickup: no active object named '" + spawnParentName + "' found.");
+            return;
+        }
+
+        // Uses the prefab's own position/rotation, relative to the parent
+        Instantiate(spawnPrefab, parentObject.transform);
     }
 
     void Rethrow()

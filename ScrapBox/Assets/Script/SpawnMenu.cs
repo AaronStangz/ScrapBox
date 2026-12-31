@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem.LowLevel;
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem;
 #endif
@@ -49,7 +50,7 @@ public class SpawnMenu : MonoBehaviour
 
     private void Update()
     {
-        if (!isOpen && LeftClickPressed())
+        if (!isOpen && !MenuState.IsOpen && LeftClickPressed())
         {
             OpenMenu();
         }
@@ -105,6 +106,7 @@ public class SpawnMenu : MonoBehaviour
     private void OpenMenu()
     {
         isOpen = true;
+        MenuState.SetOpen(this, true);
         menu.SetActive(true);
         previousLockMode = Cursor.lockState;
         previousCursorVisible = Cursor.visible;
@@ -127,6 +129,7 @@ public class SpawnMenu : MonoBehaviour
         if (!isOpen) return;
 
         isOpen = false;
+        MenuState.SetOpen(this, false);
         if (menu != null) menu.SetActive(false);
 
         foreach (MonoBehaviour script in pausedScripts)

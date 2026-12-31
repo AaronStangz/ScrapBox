@@ -102,6 +102,9 @@ GameObject:
   - component: {fileID: 1526428887939016954}
   - component: {fileID: 3133056994362990623}
   - component: {fileID: 8679769867421463416}
+  - component: {fileID: -415495882394688026}
+  - component: {fileID: -703449556117690461}
+  - component: {fileID: 7503826672145917178}
   m_Layer: 7
   m_Name: fridge_two_door
   m_TagString: Breakable
@@ -188,6 +191,157 @@ MonoBehaviour:
   itemPrefabs:
   - {fileID: 2599228734784026290, guid: 68e9e58c970a9d34d962c6f47c2b7931, type: 3}
   - {fileID: 3772424006288156556, guid: 5247408d5997c284d81488f609417575, type: 3}
-  itemCount: 1
+  itemCount: 2
   scatterRadius: 0.2
+  spawnHeight: 0.5
+  upwardSpeed: 4
   scatterSpeed: 2
+--- !u!82 &-415495882394688026
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7125642136338049043}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &-703449556117690461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7125642136338049043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3b9485237943340aeca5ccea441c47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitSound
+  layerSounds:
+  - layers:
+      serializedVersion: 2
+      m_Bits: 128
+    clips:
+    - {fileID: 8300000, guid: a71862d9afa416a42b77b8fc786014b8, type: 3}
+    - {fileID: 8300000, guid: 471514260f534ba499d7865f424685fa, type: 3}
+    - {fileID: 8300000, guid: bcebb2b99450af144a8e6b608a5d5b47, type: 3}
+    - {fileID: 8300000, guid: 83418208e7363b844912f1f38d44a036, type: 3}
+    volume: 0.1
+  - layers:
+      serializedVersion: 2
+      m_Bits: 64
+    clips:
+    - {fileID: 8300000, guid: fefd32c9fee02da4aa04ed8af3dcc3a2, type: 3}
+    volume: 0.1
+  defaultClips: []
+  cooldown: 0.1
+  minImpact: 0.5
+  minDistance: 1
+  maxDistance: 20
+--- !u!205 &7503826672145917178
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7125642136338049043}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: -0.15486002, y: 1.304548, z: 0.12140381}
+  m_Size: 2.52
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.044170726
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7793603022709057831}
+  m_Enabled: 1

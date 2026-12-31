@@ -99,8 +99,17 @@ public class BuildZone : MonoBehaviour
         UseUp(wood, woodScrapNeeded);
 
         Instantiate(buildingPrefab, buildSpot.position, buildSpot.rotation);
-
         finished = buildOnlyOnce;
+
+        if (finished)
+        {
+            // Built: remove the button, the text and this zone.
+            if (button != null) Destroy(button.gameObject);
+            if (statusText != null) Destroy(statusText.gameObject);
+            Destroy(gameObject);
+            return;
+        }
+
         CountMaterials();
         UpdateDisplay();
     }

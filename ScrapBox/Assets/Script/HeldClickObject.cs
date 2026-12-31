@@ -2,9 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 // Put this on the Main Camera.
 // Your hand holds one object. Tagged objects stay in the world and break when clicked.
+// Runs before the menus, so whether a click counts never depends on random script order.
+[DefaultExecutionOrder(-10)]
 public class HeldClickObject : MonoBehaviour
 {
     [Header("In your hand")]
@@ -41,6 +44,17 @@ public class HeldClickObject : MonoBehaviour
     [SerializeField] private float bobAmount = 0.012f;
     [SerializeField] private float bobSpeed = 1.4f;
 
+    [Header("Sounds")]
+    [Tooltip("One is picked at random each time. Leave a list empty for a simple test sound.")]
+    [SerializeField] private AudioClip[] swingSounds;
+    [SerializeField] private AudioClip[] hitSounds;
+    [SerializeField] private AudioClip[] breakSounds;
+    [Range(0f, 1f)][SerializeField] private float swingVolume = 0.4f;
+    [Range(0f, 1f)][SerializeField] private float hitVolume = 0.8f;
+    [Range(0f, 1f)][SerializeField] private float breakVolume = 1f;
+    [Tooltip("Random pitch change, so repeated hits don't sound identical. 0 turns it off.")]
+    [Range(0f, 0.5f)][SerializeField] private float pitchVariation = 0.1f;
+
     [Header("Testing")]
     [Tooltip("Writes what each click hit to the Console. Untick when it all works.")]
     [SerializeField] private bool logClicks = true;
@@ -53,6 +67,9 @@ public class HeldClickObject : MonoBehaviour
     private AnimationState hitState;
     private float nextHitTime;
 
+    // Separate sources, because changing a source's pitch also bends what it's already playing.
+    private AudioSource swingSource, impactSource;
+
     private PlayerMovement movement;
     private Vector3 basePosition;       // where the hand is without sway
     private Quaternion baseRotation;
@@ -64,6 +81,7 @@ public class HeldClickObject : MonoBehaviour
     {
         cam = GetComponent<Camera>();
         SetUpHand();
+        SetUpSounds();
 
         movement = GetComponentInParent<PlayerMovement>();
         lastLook = transform.rotation;
@@ -125,12 +143,73 @@ public class HeldClickObject : MonoBehaviour
         hitState.wrapMode = WrapMode.Once;
     }
 
+    private void SetUpSounds()
+    {
+        swingSource = AddSource();
+        impactSource = AddSource();
+
+        // Test sounds for any list left empty: length, tone in Hz, how much is noise, fade speed.
+        if (!HasClip(swingSounds)) swingSounds = new[] { MakeTestSound("Test swing", 0.2f, 0f, 1f, 0f) };
+        if (!HasClip(hitSounds)) hitSounds = new[] { MakeTestSound("Test hit", 0.15f, 140f, 0.4f, 30f) };
+        if (!HasClip(breakSounds)) breakSounds = new[] { MakeTestSound("Test break", 0.5f, 70f, 0.7f, 9f) };
+    }
+
+    private AudioSource AddSource()
+    {
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;   // 2D: everything you hit is within arm's reach
+        return source;
+    }
+
+    private static bool HasClip(AudioClip[] clips)
+    {
+        if (clips == null) return false;
+        foreach (AudioClip clip in clips)
+            if (clip != null) return true;
+        return false;
+    }
+
+    private static AudioClip MakeTestSound(string clipName, float length, float tone, float noise, float fade)
+    {
+        const int rate = 44100;
+        float[] samples = new float[Mathf.CeilToInt(length * rate)];
+        float smooth = 0f;
+
+        for (int i = 0; i < samples.Length; i++)
+        {
+            float time = (float)i / rate;
+            smooth = Mathf.Lerp(smooth, Random.Range(-1f, 1f), 0.15f);   // softens the hiss
+
+            // With no fade speed it swells and dies away, like a whoosh.
+            float volume = fade > 0f
+                ? Mathf.Exp(-fade * time) * (1f - time / length)
+                : Mathf.Sin(time / length * Mathf.PI);
+            float wave = Mathf.Sin(2f * Mathf.PI * tone * time) * (1f - noise) + smooth * 2f * noise;
+            samples[i] = Mathf.Clamp(wave * volume, -1f, 1f);
+        }
+
+        AudioClip clip = AudioClip.Create(clipName, samples.Length, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    private void PlaySound(AudioSource source, AudioClip[] clips, float volume)
+    {
+        AudioClip clip = clips[Random.Range(0, clips.Length)];
+        if (clip == null) return;   // an empty slot in the list
+
+        source.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
+        source.PlayOneShot(clip, volume);
+    }
+
     private void Update()
     {
         // Take last frame's sway off, so the hit animation always starts from the real pose.
         handTransform.localPosition = basePosition;
         handTransform.localRotation = baseRotation;
 
+        if (MenuState.IsOpen) return;   // no hitting while a menu is open
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
         if (Time.time < nextHitTime) return;   // still cooling down
 
@@ -138,6 +217,7 @@ public class HeldClickObject : MonoBehaviour
         nextHitTime = Time.time + (hitState != null ? cooldown : Mathf.Max(cooldown, swingTime));
 
         PlayHitAnimation();
+        PlaySound(swingSource, swingSounds, swingVolume);
         Click();
     }
 
@@ -269,6 +349,7 @@ public class HeldClickObject : MonoBehaviour
         // Explosive objects start their countdown instead of breaking.
         if (explosive != null)
         {
+            PlaySound(impactSource, hitSounds, hitVolume);
             explosive.Hit();
             return;
         }
@@ -282,12 +363,16 @@ public class HeldClickObject : MonoBehaviour
             return;
         }
 
+        PlaySound(impactSource, hitSounds, hitVolume);
         Push(target, ray.direction, hit.point);
         StartCoroutine(Shake(target));
     }
 
     private void Break(Transform target)
     {
+        // Played from the camera, so it isn't cut off when the object is deleted.
+        PlaySound(impactSource, breakSounds, breakVolume);
+
         // So the items don't bounce off the object that's being deleted.
         foreach (Collider c in target.GetComponentsInChildren<Collider>())
             c.enabled = false;

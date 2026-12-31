@@ -10,14 +10,8 @@ public class MainManager : MonoBehaviour
     public int Rubber;
     public int Money;
 
-    [Header("Big Limit (all items combined, not money)")]
+    [Header("Total Limit (all items combined, not money)")]
     public int MaxItems = 100;
-
-    [Header("Small Limit (each item)")]
-    public int MaxScrap = 40;
-    public int MaxBattery = 40;
-    public int MaxWood = 40;
-    public int MaxRubber = 40;
 
     [Header("Item Text")]
     public TMP_Text ScrapText;
@@ -42,13 +36,13 @@ public class MainManager : MonoBehaviour
 
     void LimitItems()
     {
-        // Small limit: cap each item
-        Scrap = Mathf.Clamp(Scrap, 0, MaxScrap);
-        battier = Mathf.Clamp(battier, 0, MaxBattery);
-        Wood = Mathf.Clamp(Wood, 0, MaxWood);
-        Rubber = Mathf.Clamp(Rubber, 0, MaxRubber);
+        // Items can't go below 0
+        if (Scrap < 0) Scrap = 0;
+        if (battier < 0) battier = 0;
+        if (Wood < 0) Wood = 0;
+        if (Rubber < 0) Rubber = 0;
 
-        // Big limit: take any extra back from whatever was just picked up
+        // Total limit: take any extra back from whatever was just picked up
         int extra = TotalItems - MaxItems;
         RemoveExtra(ref Scrap, lastScrap, ref extra);
         RemoveExtra(ref battier, lastBattery, ref extra);
@@ -61,28 +55,6 @@ public class MainManager : MonoBehaviour
         lastRubber = Rubber;
     }
 
-    // Adds as many as fit and returns how many were actually added
-    public int AddItem(ItemPickup.ItemType type, int amount)
-    {
-        int space = Mathf.Max(0, MaxItems - TotalItems);
-
-        switch (type)
-        {
-            case ItemPickup.ItemType.Scrap: return AddTo(ref Scrap, MaxScrap, amount, space);
-            case ItemPickup.ItemType.Battery: return AddTo(ref battier, MaxBattery, amount, space);
-            case ItemPickup.ItemType.Wood: return AddTo(ref Wood, MaxWood, amount, space);
-            case ItemPickup.ItemType.Rubber: return AddTo(ref Rubber, MaxRubber, amount, space);
-        }
-        return 0;
-    }
-
-    int AddTo(ref int item, int max, int amount, int space)
-    {
-        int added = Mathf.Clamp(amount, 0, Mathf.Min(space, Mathf.Max(0, max - item)));
-        item += added;
-        return added;
-    }
-
     void RemoveExtra(ref int item, int lastAmount, ref int extra)
     {
         int gained = item - lastAmount;
@@ -93,12 +65,37 @@ public class MainManager : MonoBehaviour
         extra -= remove;
     }
 
+    // Adds as many as fit and returns how many were actually added
+    public int AddItem(ItemPickup.ItemType type, int amount)
+    {
+        int space = Mathf.Max(0, MaxItems - TotalItems);
+        int added = Mathf.Clamp(amount, 0, space);
+
+        switch (type)
+        {
+            case ItemPickup.ItemType.Scrap: Scrap += added; return added;
+            case ItemPickup.ItemType.Battery: battier += added; return added;
+            case ItemPickup.ItemType.Wood: Wood += added; return added;
+            case ItemPickup.ItemType.Rubber: Rubber += added; return added;
+        }
+        return 0;
+    }
+
+    // Removes everything except money. Called by PlayerZoneLimit when the player respawns.
+    public void ClearItems()
+    {
+        Scrap = 0;
+        battier = 0;
+        Wood = 0;
+        Rubber = 0;
+    }
+
     void UpdateText()
     {
-        if (ScrapText != null) ScrapText.SetText("", Scrap, MaxScrap);
-        if (BatteryText != null) BatteryText.SetText("", battier, MaxBattery);
-        if (WoodText != null) WoodText.SetText("", Wood, MaxWood);
-        if (RubberText != null) RubberText.SetText("", Rubber, MaxRubber);
+        if (ScrapText != null) ScrapText.SetText("{0}", Scrap);
+        if (BatteryText != null) BatteryText.SetText("{0}", battier);
+        if (WoodText != null) WoodText.SetText("{0}", Wood);
+        if (RubberText != null) RubberText.SetText("{0}", Rubber);
         if (MoneyText != null) MoneyText.SetText("${0}", Money);
         if (TotalText != null) TotalText.SetText("{0}/{1}", TotalItems, MaxItems);
     }

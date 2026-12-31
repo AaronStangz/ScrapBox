@@ -19,10 +19,30 @@ public class JunkSlider : MonoBehaviour
     [Tooltip("How often to search the scene for new junk, in seconds.")]
     [SerializeField, Min(1f)] private float checkEvery = 60f;
 
+    [System.Serializable]
+    private class Unlock
+    {
+        [Tooltip("How many pieces of junk must be cleared.")]
+        [Min(1)] public int junkCleared = 10;
+
+        [Tooltip("Scene objects to turn on when that much junk is gone.")]
+        public GameObject[] items;
+
+        [System.NonSerialized] public bool done;
+    }
+
+    [Tooltip("Items that turn on once enough junk is cleared. They are hidden when the game starts.")]
+    [SerializeField] private Unlock[] unlocks = new Unlock[0];
+
     public int Total { get; private set; }
     public int Left { get; private set; }
 
+    // Junk cleared so far. Only goes up, even when new junk appears. Unlocks upgrades.
+    public int Cleared { get; private set; }
+
     private List<GameObject> junk = new List<GameObject>();
+    // Everything already counted, so picking up and dropping one piece can't count twice.
+    private readonly HashSet<GameObject> clearedJunk = new HashSet<GameObject>();
     private int layer;
     private float nextCheck;
     private bool hasCounted;
@@ -38,6 +58,10 @@ public class JunkSlider : MonoBehaviour
             return;
         }
         slider.interactable = false; // display only, the player can't drag it
+
+        // Hide every locked item until enough junk is cleared.
+        foreach (Unlock unlock in unlocks)
+            SetItems(unlock, false);
     }
 
     private void Start()
@@ -60,6 +84,7 @@ public class JunkSlider : MonoBehaviour
     // Searches the whole scene again, so junk added during play gets counted.
     private void Recount()
     {
+        junk.RemoveAll(IsCleared); // count anything cleared since the last frame
         hasCounted = true;
         nextCheck = Time.time + checkEvery;
         junk = FindJunk(layer);
@@ -68,6 +93,7 @@ public class JunkSlider : MonoBehaviour
 
         slider.maxValue = Mathf.Max(1, Total);
         slider.value = Left;
+        CheckUnlocks();
     }
 
     private void Update()
@@ -80,11 +106,36 @@ public class JunkSlider : MonoBehaviour
         if (!hasCounted) return; // still waiting for the first count
 
         // Every frame: drop anything destroyed, disabled, or moved to another layer.
-        junk.RemoveAll(o => o == null || !o.activeInHierarchy || o.layer != layer);
+        junk.RemoveAll(IsCleared);
 
         if (junk.Count == Left) return;
         Left = junk.Count;
         slider.value = Left;
+        CheckUnlocks();
+    }
+
+    // Turns on each group once, when enough junk has been cleared.
+    private void CheckUnlocks()
+    {
+        foreach (Unlock unlock in unlocks)
+        {
+            if (unlock.done || Cleared < unlock.junkCleared) continue;
+            unlock.done = true;
+            SetItems(unlock, true);
+        }
+    }
+
+    private static void SetItems(Unlock unlock, bool active)
+    {
+        foreach (GameObject item in unlock.items)
+            if (item != null) item.SetActive(active); // skips empty boxes and destroyed items
+    }
+
+    private bool IsCleared(GameObject o)
+    {
+        if (o != null && o.activeInHierarchy && o.layer == layer) return false;
+        if (clearedJunk.Add(o)) Cleared++;
+        return true;
     }
 
     private int FindLayer()

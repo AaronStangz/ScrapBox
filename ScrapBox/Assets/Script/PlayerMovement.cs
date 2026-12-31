@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -62,6 +63,12 @@ public class PlayerMovement : MonoBehaviour
     public bool IsDashing { get; private set; }
     public bool HasDash => hasDash;
     public Vector3 Velocity => velocity;
+
+    // PlayerAudio listens to these. Effects or camera shake can use them too.
+    public event Action Jumped;
+    public event Action<float> Landed; // Passes the downward speed at impact.
+    public event Action Dashed;
+    public event Action DashUnlocked;
 
     private CharacterController controller;
     private Transform view;
@@ -208,7 +215,9 @@ public class PlayerMovement : MonoBehaviour
     // Called by DashPickup.
     public void UnlockDash()
     {
+        if (hasDash) return;
         hasDash = true;
+        DashUnlocked?.Invoke();
     }
 
     private void TryStartDash(Vector3 wishDir, Quaternion heading)
@@ -235,6 +244,7 @@ public class PlayerMovement : MonoBehaviour
         nextDashTime = Time.time + dashDuration + dashCooldown;
         IsDashing = true;
         IsRunning = false;
+        Dashed?.Invoke();
     }
 
     private void UpdateDash(bool onSteepSlope, float dt)
@@ -270,6 +280,7 @@ public class PlayerMovement : MonoBehaviour
 
         velocity.y = Mathf.Sqrt(2f * gravity * jumpHeight);
         IsGrounded = false;
+        Jumped?.Invoke();
     }
 
     private void TryStartSlide()
@@ -351,7 +362,9 @@ public class PlayerMovement : MonoBehaviour
         }
 
         IsGrounded = controller.isGrounded && !onSteepSlope && slopeAngle <= maxSlopeAngle;
+        float impactSpeed = -velocity.y;
         if (IsGrounded) velocity.y = 0f;
+        if (!wasGrounded && IsGrounded) Landed?.Invoke(impactSpeed);
 
         // Offset the camera against sudden height changes on stairs.
         float deltaY = transform.position.y - startY;

@@ -7,8 +7,12 @@ public class PlayerZoneLimit : MonoBehaviour
     [Header("References")]
     [SerializeField] private Collider zone;          // area the player must stay in
     [SerializeField] private Transform respawnPoint; // where the player is sent
-    [SerializeField] private Slider timeSlider;      // shows the time left
+    [SerializeField] private Image signalImage;      // shows the time left as signal strength
     [SerializeField] private GameObject outsideText; // shown while the player is outside the zone
+    [SerializeField] private MainManager mainManager; // holds the player's items
+
+    [Header("Signal Icons")]
+    [SerializeField] private Sprite[] signalSprites; // in order: red X, orange, yellow, lime, green
 
     [Header("Timer")]
     [SerializeField, Min(0.1f)] private float timeOutside = 5f; // seconds allowed outside
@@ -20,6 +24,7 @@ public class PlayerZoneLimit : MonoBehaviour
     public int ZoneSizePercent { get; private set; } = 100; // 100 is the size set in the scene
 
     private float timeLeft;
+    private Image fadeImage;
     private CharacterController characterController;
     private Rigidbody body;
 
@@ -37,10 +42,7 @@ public class PlayerZoneLimit : MonoBehaviour
     private void Start()
     {
         timeLeft = timeOutside;
-        timeSlider.minValue = 0f;
-        timeSlider.maxValue = timeOutside;
-        timeSlider.interactable = false;
-        timeSlider.value = timeLeft;
+        UpdateSignal();
     }
 
     private void Update()
@@ -58,11 +60,49 @@ public class PlayerZoneLimit : MonoBehaviour
             inZone = IsInZone(); // the player has moved, so check again
         }
 
-        timeSlider.value = timeLeft;
+        UpdateSignal();
 
         // Only change it when needed
         if (outsideText.activeSelf == inZone)
             outsideText.SetActive(!inZone);
+    }
+
+    // Makes a second image on top of the signal image, used to fade in the next icon.
+    private void CreateFadeImage()
+    {
+        var fadeObject = new GameObject("SignalFade", typeof(RectTransform));
+        fadeObject.layer = signalImage.gameObject.layer;
+
+        var rect = (RectTransform)fadeObject.transform;
+        rect.SetParent(signalImage.transform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        rect.pivot = signalImage.rectTransform.pivot;
+
+        fadeImage = fadeObject.AddComponent<Image>();
+        fadeImage.preserveAspect = signalImage.preserveAspect;
+        fadeImage.raycastTarget = false;
+    }
+
+    // Blends between the two icons closest to the time left.
+    private void UpdateSignal()
+    {
+        if (signalSprites.Length == 0) return;
+        if (fadeImage == null) CreateFadeImage();
+
+        float position = TimeLeftPercent * (signalSprites.Length - 1);
+        int stronger = Mathf.CeilToInt(position);
+        int weaker = Mathf.Max(stronger - 1, 0);
+
+        // The weaker icon goes on top, so the red X can fade in too.
+        signalImage.sprite = signalSprites[stronger];
+        fadeImage.sprite = signalSprites[weaker];
+
+        Color color = signalImage.color;
+        color.a *= stronger - position; // 0 = only the stronger icon, 1 = only the weaker one
+        fadeImage.color = color;
     }
 
     // Called by UpgradeMachine. The new seconds can be used right away.
@@ -70,8 +110,7 @@ public class PlayerZoneLimit : MonoBehaviour
     {
         timeLeft = Mathf.Min(timeLeft + Mathf.Max(0f, seconds - timeOutside), seconds);
         timeOutside = seconds;
-        timeSlider.maxValue = timeOutside;
-        timeSlider.value = timeLeft;
+        UpdateSignal();
     }
 
     private void SaveZoneSize()
@@ -130,6 +169,9 @@ public class PlayerZoneLimit : MonoBehaviour
 
         if (characterController != null)
             characterController.enabled = true;
+
+        if (mainManager != null)
+            mainManager.ClearItems(); // lose all items, keep the money
 
         timeLeft = timeOutside;
     }

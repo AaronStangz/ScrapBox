@@ -78,13 +78,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrowOverTime
   objectToGrow: {fileID: 2102482278258404741}
-  growthPerSecond: 0.25
-  maxMultiplier: 4
+  growthPerSecond: 0.05
+  maxMultiplier: 5
   ring1Layer: {fileID: 8574412962073106934, guid: 07ed41b72aa7a7f4384f98ce0ac78f4d, type: 2}
-  ring1MaxRadius: 10
+  ring1MaxRadius: 12
   ring1MaxColor: 1
   ring2Layer: {fileID: 8574412962073106934, guid: 57b5f177354f21346974e4d79e9dd409, type: 2}
-  ring2MaxRadius: 5
+  ring2MaxRadius: 8
   ring2MaxColor: 1
   ring2StartsAt: 0.4
   edgeSoftness: 4

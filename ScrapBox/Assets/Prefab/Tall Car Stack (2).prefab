@@ -96,9 +96,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnItemsOnBreak
   itemPrefabs:
+  - {fileID: 415624058833155542, guid: f51f069a9768f2e4eaee1031e32df0ec, type: 3}
+  - {fileID: 3772424006288156556, guid: 5247408d5997c284d81488f609417575, type: 3}
+  - {fileID: 2599228734784026290, guid: 68e9e58c970a9d34d962c6f47c2b7931, type: 3}
+  - {fileID: 6255718471609423242, guid: d1efd60d3dcf83042b11aee60f738d4c, type: 3}
+  - {fileID: 2599228734784026290, guid: 68e9e58c970a9d34d962c6f47c2b7931, type: 3}
   - {fileID: 2599228734784026290, guid: 68e9e58c970a9d34d962c6f47c2b7931, type: 3}
   - {fileID: 3772424006288156556, guid: 5247408d5997c284d81488f609417575, type: 3}
-  - {fileID: 415624058833155542, guid: f51f069a9768f2e4eaee1031e32df0ec, type: 3}
+  - {fileID: 3772424006288156556, guid: 5247408d5997c284d81488f609417575, type: 3}
   itemCount: 3
   scatterRadius: 0.2
   spawnHeight: 0.5

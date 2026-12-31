@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.UI;
 
 // Put this on the Player, next to PlayerZoneLimit.
@@ -16,16 +17,25 @@ public class ZoneFadeEffect : MonoBehaviour
     [SerializeField, Min(1f)] private float grainSize = 2f;             // screen pixels per grain
     [SerializeField, Min(1f)] private float grainFps = 24f;             // flicker speed
 
+    [Header("Static Sound")]
+    [SerializeField] private AudioClip staticSound;                     // drag StaticNoise here (empty = plain generated hiss)
+    [SerializeField, Range(0f, 1f)] private float maxVolume = 0.4f;     // loudness when fully faded
+    [SerializeField, Min(0.1f)] private float volumeCurve = 1.5f;       // higher = stays quiet longer
+    [SerializeField] private AudioMixerGroup mixerGroup;                // optional
+
     [Header("Layering")]
     [SerializeField] private int sortingOrder = -1;                     // below 0 keeps the bar visible on top
 
     private const int NoiseSize = 256;
+    private const int StaticSeconds = 3;
 
     private PlayerZoneLimit zoneLimit;
     private GameObject canvasObject;
     private Image blackImage;
     private RawImage grainImage;
     private Texture2D noiseTexture;
+    private AudioSource staticSource;
+    private AudioClip staticClip;
     private float amount;
     private float nextGrainTime;
 
@@ -34,6 +44,7 @@ public class ZoneFadeEffect : MonoBehaviour
         zoneLimit = GetComponent<PlayerZoneLimit>();
         CreateNoise();
         CreateOverlay();
+        CreateStaticSound();
     }
 
     private void LateUpdate()
@@ -51,6 +62,11 @@ public class ZoneFadeEffect : MonoBehaviour
 
         blackImage.color = new Color(0f, 0f, 0f, Mathf.Pow(amount, darknessCurve) * maxDarkness);
         grainImage.color = new Color(1f, 1f, 1f, amount * maxGrain);
+
+        // More fade = louder static. It stops by itself when the overlay is turned off.
+        staticSource.volume = Mathf.Pow(amount, volumeCurve) * maxVolume;
+        if (!staticSource.isPlaying)
+            staticSource.Play();
 
         // Jump to a random part of the noise so the grain flickers.
         if (Time.time >= nextGrainTime)
@@ -74,6 +90,8 @@ public class ZoneFadeEffect : MonoBehaviour
             Destroy(canvasObject);
         if (noiseTexture != null)
             Destroy(noiseTexture);
+        if (staticClip != null)
+            Destroy(staticClip);
     }
 
     private void CreateNoise()
@@ -108,6 +126,31 @@ public class ZoneFadeEffect : MonoBehaviour
         grainImage.texture = noiseTexture;
 
         canvasObject.SetActive(false);
+    }
+
+    private void CreateStaticSound()
+    {
+        if (staticSound == null)
+            CreateStaticClip();
+
+        staticSource = canvasObject.AddComponent<AudioSource>();
+        staticSource.clip = staticSound != null ? staticSound : staticClip;
+        staticSource.loop = true;
+        staticSource.playOnAwake = false;
+        staticSource.spatialBlend = 0f; // 2D: same volume everywhere
+        staticSource.volume = 0f;
+        staticSource.outputAudioMixerGroup = mixerGroup;
+    }
+
+    private void CreateStaticClip()
+    {
+        int sampleRate = AudioSettings.outputSampleRate;
+        var samples = new float[sampleRate * StaticSeconds];
+        for (int i = 0; i < samples.Length; i++)
+            samples[i] = Random.Range(-1f, 1f);
+
+        staticClip = AudioClip.Create("Static Noise", samples.Length, 1, sampleRate, false);
+        staticClip.SetData(samples, 0);
     }
 
     private T CreateLayer<T>(string layerName) where T : Graphic

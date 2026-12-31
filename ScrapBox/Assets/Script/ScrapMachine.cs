@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem.LowLevel;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -23,6 +24,10 @@ public class ScrapMachine : MonoBehaviour
     public Slider progressSlider;      // inside the menu
     public Slider outsideSlider;       // on screen when the menu is closed
     public TMP_Text queueText;         // on screen when the menu is closed
+    public TMP_Text promptText;        // shows while looking at the machine (type the text in Unity)
+    public Slider scrapSlider;         // inside the menu, fills as scrap is added for the next block
+    public Slider progressSlider2;     // second progress slider, put it anywhere (leave empty to turn this off)
+    public TMP_Text canMakeText;       // how many blocks the scrap in the machine can make, put it anywhere (leave empty to turn this off)
 
     [Header("Settings")]
     public float interactDistance = 3f;
@@ -39,16 +44,102 @@ public class ScrapMachine : MonoBehaviour
     [Range(0f, 100f)]
     public float specialChance = 10f;  // percent chance to make it instead of a block
 
+    [Header("New Block")]
+    public Button unlockButton;        // inside the menu, hidden until enough blocks are made
+    public TMP_Text newBlockText;      // inside the menu, explains the button (keep it outside the button)
+    public GameObject newBlockPrefab;  // can be made after pressing the button
+    [Range(0f, 100f)]
+    public float newBlockChance = 25f; // percent chance to make it instead of a block
+    public int blocksToUnlock = 10;    // blocks made before the button shows up
+
+    [Header("Sounds (leave any empty for no sound)")]
+    public AudioClip openSound;
+    public AudioClip closeSound;
+    public AudioClip[] addScrapSounds; // one is picked at random each time scrap goes in
+    public AudioClip noScrapSound;     // clicked Add Scrap with no scrap
+    public AudioClip unlockSound;
+    public AudioClip workingLoop;      // repeats while blocks are being made
+    public AudioClip throwSound;
+    public AudioClip newBlockSound;    // new block thrown (empty = uses Throw Sound)
+    public AudioClip specialSound;     // special item thrown (empty = uses Throw Sound)
+    [Range(0f, 1f)] public float menuVolume = 1f;
+    [Range(0f, 1f)] public float loopVolume = 0.5f;
+    [Range(0f, 1f)] public float throwVolume = 1f;
+    [Range(0f, 0.5f)] public float throwPitchChange = 0.1f;  // random pitch so throws don't all sound the same
+    public float soundRange = 20f;     // how far away the machine can be heard
+
     int stored;            // scrap inside the machine (can't be taken out)
     bool working;
     int blocksMade;
     float timeLeft;
     float blockTime = 1f;  // full time of the block being made now
+    bool newBlockUnlocked;
+    Camera cam;
+    AudioSource menuAudio;   // same volume everywhere
+    AudioSource loopAudio;   // comes from the machine
+    AudioSource throwAudio;  // comes from the machine
+
+    void Awake()
+    {
+        menuAudio = AddAudio(false);
+        loopAudio = AddAudio(true);
+        throwAudio = AddAudio(true);
+        loopAudio.loop = true;
+    }
+
+    // Makes the Audio Sources by itself, so there is nothing to add in Unity
+    AudioSource AddAudio(bool fromMachine)
+    {
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = fromMachine ? 1f : 0f;
+        source.dopplerLevel = 0f;
+        source.rolloffMode = AudioRolloffMode.Linear;
+        source.minDistance = 1f;
+        source.maxDistance = Mathf.Max(1.1f, soundRange);
+        return source;
+    }
+
+    void PlayMenuSound(AudioClip clip)
+    {
+        if (clip != null) menuAudio.PlayOneShot(clip, menuVolume);
+    }
+
+    AudioClip PickRandom(AudioClip[] clips)
+    {
+        if (clips == null || clips.Length == 0) return null;
+        return clips[Random.Range(0, clips.Length)];
+    }
+
+    void PlayThrowSound(GameObject prefab)
+    {
+        AudioClip clip = throwSound;
+        if (prefab == specialPrefab && specialSound != null) clip = specialSound;
+        else if (prefab == newBlockPrefab && newBlockSound != null) clip = newBlockSound;
+        if (clip == null) return;
+
+        throwAudio.pitch = 1f + Random.Range(-throwPitchChange, throwPitchChange);
+        throwAudio.PlayOneShot(clip, throwVolume);
+    }
+
+    void StartLoop()
+    {
+        if (workingLoop == null) return;
+
+        loopAudio.clip = workingLoop;
+        loopAudio.volume = loopVolume;
+        loopAudio.Play();
+    }
 
     void Start()
     {
         SetUpSlider(progressSlider);
         SetUpSlider(outsideSlider);
+        if (scrapSlider != null) SetUpSlider(scrapSlider);
+        if (progressSlider2 != null) SetUpSlider(progressSlider2);
+
+        if (promptText != null) promptText.gameObject.SetActive(false);
+        UpdateUnlockButton();
 
         menuPanel.SetActive(false);
         outsideSlider.gameObject.SetActive(false);
@@ -68,10 +159,13 @@ public class ScrapMachine : MonoBehaviour
     {
         bool inRange = Vector3.Distance(player.position, transform.position) <= interactDistance;
 
-        if (inRange && EPressed())
+        // Opening needs you to look at the machine, closing does not
+        bool canOpen = inRange && !MenuState.IsOpen && LookingAtMachine();
+
+        if (EPressed())
         {
             if (menuPanel.activeSelf) CloseMenu();
-            else OpenMenu();
+            else if (canOpen) OpenMenu();
         }
 
         // Esc closes the menu
@@ -85,7 +179,21 @@ public class ScrapMachine : MonoBehaviour
         if (menuPanel.activeSelf)
             RefreshUI();
 
+        if (promptText != null)
+            promptText.gameObject.SetActive(canOpen && !menuPanel.activeSelf);
+
         UpdateSlider();
+    }
+
+    // Shoots a ray from the middle of the screen and checks if it hits this machine
+    bool LookingAtMachine()
+    {
+        if (cam == null) cam = Camera.main;
+        if (cam == null) return false;
+
+        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+        return Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            && hit.collider.GetComponentInParent<ScrapMachine>() == this;
     }
 
     void UpdateSlider()
@@ -94,6 +202,15 @@ public class ScrapMachine : MonoBehaviour
 
         // The menu slider shows and hides with the menu panel
         progressSlider.value = progress;
+        if (progressSlider2 != null) progressSlider2.value = progress;
+
+        // Full means there is enough scrap waiting for the next block
+        if (scrapSlider != null)
+            scrapSlider.value = Mathf.Clamp01((float)stored / scrapPerBlock);
+
+        // Only counts scrap in the machine (not the block being made now)
+        if (canMakeText != null)
+            canMakeText.text = $"Can make: {stored / scrapPerBlock}";
 
         // The outside slider only shows while making a block with the menu closed
         outsideSlider.gameObject.SetActive(working && !menuPanel.activeSelf);
@@ -142,6 +259,8 @@ public class ScrapMachine : MonoBehaviour
     void OpenMenu()
     {
         menuPanel.SetActive(true);
+        MenuState.SetOpen(this, true);
+        PlayMenuSound(openSound);
         SetPlayerScripts(false);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -150,11 +269,19 @@ public class ScrapMachine : MonoBehaviour
     // Hook this to the X button's On Click
     public void CloseMenu()
     {
+        if (menuPanel.activeSelf) PlayMenuSound(closeSound);
         menuPanel.SetActive(false);
+        MenuState.SetOpen(this, false);
         SetPlayerScripts(true);
         // Delete these two lines if your game does not lock the mouse
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    // So the guns aren't left blocked if this machine is deleted or turned off
+    void OnDisable()
+    {
+        MenuState.SetOpen(this, false);
     }
 
     // Hook this to the Add Scrap button's On Click
@@ -167,11 +294,13 @@ public class ScrapMachine : MonoBehaviour
         if (amount <= 0)
         {
             Debug.LogWarning("Nothing added: the MainManager in this slot has no Scrap (or Scrap Per Click is 0).", manager);
+            PlayMenuSound(noScrapSound);
             return;
         }
 
         manager.Scrap -= amount;
         stored += amount;
+        PlayMenuSound(PickRandom(addScrapSounds));
 
         // Starts by itself as soon as there is enough for a block
         if (!working && stored >= scrapPerBlock)
@@ -183,6 +312,7 @@ public class ScrapMachine : MonoBehaviour
     IEnumerator MakeBlocks()
     {
         working = true;
+        StartLoop();
 
         while (stored >= scrapPerBlock)
         {
@@ -198,21 +328,60 @@ public class ScrapMachine : MonoBehaviour
 
             ThrowBlock();
             blocksMade++;
+            UpdateUnlockButton();
         }
 
         working = false;
+        loopAudio.Stop();
     }
 
-    // Rolls the chance: usually the normal block, sometimes the special item
+    // The button is hidden until enough blocks are made
+    void UpdateUnlockButton()
+    {
+        if (unlockButton == null) return;
+
+        bool ready = blocksMade >= blocksToUnlock;
+        unlockButton.gameObject.SetActive(ready);
+        unlockButton.interactable = ready;
+    }
+
+    // Hook this to the unlock button's On Click
+    // Deletes the button and lets the machine sometimes make the new block
+    public void UnlockNewBlock()
+    {
+        if (newBlockUnlocked || blocksMade < blocksToUnlock) return;
+
+        if (newBlockPrefab == null)
+        {
+            Debug.LogWarning("New Block Prefab is empty, so there is nothing to unlock.", this);
+            return;
+        }
+
+        newBlockUnlocked = true;
+        PlayMenuSound(unlockSound);
+        if (unlockButton != null) Destroy(unlockButton.gameObject);
+    }
+
+    // Rolls once: sometimes the special item or the new block, otherwise the normal block
     GameObject PickPrefab()
     {
-        bool special = specialPrefab != null && Random.value * 100f < specialChance;
-        return special ? specialPrefab : blockPrefab;
+        float roll = Random.value * 100f;
+
+        if (specialPrefab != null)
+        {
+            if (roll < specialChance) return specialPrefab;
+            roll -= specialChance;   // so both chances stay exactly what you set
+        }
+
+        if (newBlockUnlocked && roll < newBlockChance) return newBlockPrefab;
+        return blockPrefab;
     }
 
     void ThrowBlock()
     {
-        GameObject block = Instantiate(PickPrefab(), spawnPoint.position, Random.rotation);
+        GameObject prefab = PickPrefab();
+        PlayThrowSound(prefab);
+        GameObject block = Instantiate(prefab, spawnPoint.position, Random.rotation);
 
         // The block needs a Rigidbody to fly, so add one if the prefab has none
         if (!block.TryGetComponent(out Rigidbody body))
@@ -228,6 +397,14 @@ public class ScrapMachine : MonoBehaviour
         storedText.text = $"In machine: {stored}";
         madeText.text = $"Blocks made: {blocksMade}";
 
+        if (newBlockText != null)
+        {
+            string unlockState = newBlockUnlocked ? "(UNLOCKED)"
+                : blocksMade >= blocksToUnlock ? "- Click to unlock"
+                : $"- Blocks made {blocksMade}/{blocksToUnlock}";
+
+            newBlockText.text = $"New block {newBlockChance:0.##}% chance {unlockState}";
+        }
 
         string state = working
             ? $"Next block in {Mathf.Max(0f, timeLeft):0.0}s"

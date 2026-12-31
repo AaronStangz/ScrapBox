@@ -25,6 +25,16 @@ public class SellButton : MonoBehaviour
     [Tooltip("Seconds they fly before they're destroyed.")]
     public float destroyDelay = 2.5f;
 
+    [Header("Sounds")]
+    [Tooltip("Plays every time the button is pressed, even on cooldown or with nothing to sell.")]
+    public AudioClip pressSound;
+    [Tooltip("Plays when the piston kicks the items out.")]
+    public AudioClip flingSound;
+    [Range(0f, 1f)] public float pressVolume = 1f;
+    [Range(0f, 1f)] public float flingVolume = 1f;
+    [Tooltip("Optional. Left empty, it uses the AudioSource on this object, or adds one.")]
+    public AudioSource audioSource;
+
     Animation dumpAnimation; // the Animation component on this object, with the Dump clip in it
     float nextSaleTime;
 
@@ -36,6 +46,13 @@ public class SellButton : MonoBehaviour
         cooldownSlider.gameObject.SetActive(false);
 
         if (TryGetComponent(out dumpAnimation)) dumpAnimation.Stop(); // don't dump when the game starts
+
+        if (audioSource == null && !TryGetComponent(out audioSource))
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 1f; // 3D, so it comes from the dumpster
+        }
     }
 
     void Update()
@@ -69,6 +86,8 @@ public class SellButton : MonoBehaviour
 
     public int Sell()
     {
+        PlaySound(pressSound, pressVolume);
+
         if (Time.time < nextSaleTime) return 0;
 
         int total = 0;
@@ -104,6 +123,8 @@ public class SellButton : MonoBehaviour
     {
         yield return new WaitForSeconds(flingDelay);
 
+        PlaySound(flingSound, flingVolume);
+
         Vector3 direction = transform.TransformDirection(flingDirection).normalized;
         Collider[] dumpsterParts = GetComponentsInChildren<Collider>();
 
@@ -120,6 +141,11 @@ public class SellButton : MonoBehaviour
             body.linearVelocity = (direction * flingSpeed + Vector3.up * flingUpSpeed) * Random.Range(0.8f, 1.2f);
             body.angularVelocity = Random.insideUnitSphere * flingSpin;
         }
+    }
+
+    void PlaySound(AudioClip clip, float volume)
+    {
+        if (clip != null) audioSource.PlayOneShot(clip, volume); // one-shots can overlap
     }
 
     void PlayAnim()

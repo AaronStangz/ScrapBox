@@ -78,7 +78,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrowOverTime
   objectToGrow: {fileID: 7590277550984092202}
-  growthPerSecond: 0.1
+  growthPerSecond: 0.05
   maxMultiplier: 4
   ring1Layer: {fileID: 8574412962073106934, guid: 07ed41b72aa7a7f4384f98ce0ac78f4d, type: 2}
   ring1MaxRadius: 10
